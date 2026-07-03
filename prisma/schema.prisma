@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  sessions  Session[]
+}
+
+model Session {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  jobDescription  String
+  difficulty      String
+  questions       String   // JSON string array
+  answers         String   // JSON string of answer objects
+  averageScore    Float?
+  status          String   @default("in-progress") // 'in-progress' | 'completed'
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

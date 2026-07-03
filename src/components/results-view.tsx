@@ -1,0 +1,563 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
+  ResponsiveContainer,
+} from 'recharts';
+import {
+  Trophy,
+  Target,
+  TrendingUp,
+  ArrowLeft,
+  Play,
+  CheckCircle2,
+  AlertTriangle,
+  BookOpen,
+  Star,
+  BarChart3,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from '@/components/ui/accordion';
+import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useAppStore, type AnswerResult } from '@/store/app-store';
+
+interface SessionData {
+  id: string;
+  jobDescription: string;
+  difficulty: string;
+  averageScore: number | null;
+  status: string;
+  createdAt: string;
+  answers: AnswerResult[];
+}
+
+function getScoreColor(score: number): string {
+  if (score >= 8) return 'text-emerald-600 bg-emerald-100 border-emerald-300';
+  if (score >= 5) return 'text-amber-600 bg-amber-100 border-amber-300';
+  return 'text-red-600 bg-red-100 border-red-300';
+}
+
+function getScoreRingColor(score: number): string {
+  if (score >= 8) return 'ring-emerald-400 bg-emerald-50';
+  if (score >= 5) return 'ring-amber-400 bg-amber-50';
+  return 'ring-red-400 bg-red-50';
+}
+
+function getScoreTextColor(score: number): string {
+  if (score >= 8) return 'text-emerald-600';
+  if (score >= 5) return 'text-amber-600';
+  return 'text-red-600';
+}
+
+function getScoreLabel(score: number): string {
+  if (score >= 9) return 'Outstanding';
+  if (score >= 8) return 'Excellent';
+  if (score >= 7) return 'Good';
+  if (score >= 5) return 'Average';
+  if (score >= 3) return 'Below Average';
+  return 'Needs Work';
+}
+
+function deriveTopics(questions: string[]): string[] {
+  const topicKeywords: Record<string, string[]> = {
+    'System Design': ['system design', 'architecture', 'scalable', 'microservice', 'database design', 'distributed'],
+    'Data Structures': ['array', 'linked list', 'tree', 'graph', 'hash', 'stack', 'queue', 'heap', 'trie'],
+    'Algorithms': ['sort', 'search', 'dynamic programming', 'greedy', 'recursion', 'optimization', 'big o', 'complexity'],
+    'Behavioral': ['tell me about', 'describe a time', 'how did you', 'conflict', 'team', 'leadership', 'experience'],
+    'Object-Oriented Design': ['object oriented', 'class', 'design pattern', 'SOLID', 'inheritance', 'polymorphism', 'encapsulation'],
+    'APIs & Networking': ['API', 'REST', 'HTTP', 'endpoint', 'webhook', 'authentication', 'network', 'TCP', 'protocol'],
+    'Databases': ['SQL', 'NoSQL', 'query', 'index', 'normalization', 'relational', 'join', 'transaction'],
+    'Testing': ['test', 'unit test', 'integration', 'TDD', 'debug', 'monitoring'],
+    'DevOps & Cloud': ['deploy', 'CI/CD', 'Docker', 'Kubernetes', 'cloud', 'AWS', 'infrastructure', 'container'],
+    'JavaScript/TypeScript': ['JavaScript', 'TypeScript', 'closure', 'async', 'promise', 'event loop', 'react', 'node'],
+    'Problem Solving': ['solve', 'approach', 'challenge', 'problem', 'solution'],
+    'Project Management': ['manage', 'agile', 'scrum', 'timeline', 'stakeholder', 'priority'],
+  };
+
+  const topicScores: Record<string, number> = {};
+
+  for (const q of questions) {
+    const lowerQ = q.toLowerCase();
+    for (const [topic, keywords] of Object.entries(topicKeywords)) {
+      if (keywords.some((kw) => lowerQ.includes(kw))) {
+        topicScores[topic] = (topicScores[topic] || 0) + 1;
+      }
+    }
+  }
+
+  return Object.entries(topicScores)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([topic]) => topic);
+}
+
+const fadeInUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.1, duration: 0.5, ease: 'easeOut' },
+  }),
+};
+
+export default function ResultsView() {
+  const { resultsSessionId, token, setView, resetInterview, setResultsSessionId } = useAppStore();
+  const [session, setSession] = useState<SessionData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!resultsSessionId || !token) return;
+
+    async function fetchSession() {
+      try {
+        setLoading(true);
+        setError(null);
+        const res = await fetch(`/api/interview/sessions/${resultsSessionId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error('Failed to load session results');
+        const data = await res.json();
+        setSession(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Something went wrong');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchSession();
+  }, [resultsSessionId, token]);
+
+  const handleBackToDashboard = () => {
+    setResultsSessionId('');
+    setView('dashboard');
+  };
+
+  const handleStartNew = () => {
+    resetInterview();
+    setResultsSessionId('');
+    setView('new-interview');
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-start justify-center pt-12 px-4">
+        <div className="w-full max-w-3xl space-y-6">
+          <Skeleton className="h-8 w-64 mx-auto" />
+          <div className="flex justify-center">
+            <Skeleton className="h-32 w-32 rounded-full" />
+          </div>
+          <Skeleton className="h-64 w-full rounded-xl" />
+          <Skeleton className="h-48 w-full rounded-xl" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !session) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <Card className="w-full max-w-md text-center">
+          <CardContent className="pt-6 space-y-4">
+            <AlertTriangle className="h-12 w-12 text-amber-500 mx-auto" />
+            <p className="text-muted-foreground">{error || 'No session data found.'}</p>
+            <Button onClick={handleBackToDashboard} variant="outline">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Dashboard
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const answers = session.answers || [];
+  const overallScore = session.averageScore ?? 0;
+  const roundedScore = Math.round(overallScore * 10) / 10;
+
+  const radarData = answers.map((a, i) => ({
+    question: `Q${i + 1}`,
+    score: a.score,
+    fullMark: 10,
+  }));
+
+  const strengths = answers.filter((a) => a.score >= 8);
+  const improvements = answers.filter((a) => a.score < 5);
+  const weakQuestions = answers.filter((a) => a.score < 5);
+  const recommendedTopics = deriveTopics(weakQuestions.map((a) => a.question));
+
+  return (
+    <div className="min-h-screen bg-background">
+      <main className="max-w-4xl mx-auto px-4 py-8 sm:py-12 space-y-8">
+        {/* Header */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          custom={0}
+          variants={fadeInUp}
+          className="text-center space-y-4"
+        >
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+            Interview Complete!
+          </h1>
+          <p className="text-muted-foreground text-sm sm:text-base">
+            Here&apos;s a detailed breakdown of your performance
+          </p>
+        </motion.div>
+
+        {/* Overall Score */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          custom={1}
+          variants={fadeInUp}
+          className="flex justify-center"
+        >
+          <div className="flex flex-col items-center gap-2">
+            <div
+              className={`w-28 h-28 sm:w-36 sm:h-36 rounded-full ring-4 ${getScoreRingColor(roundedScore)} flex items-center justify-center shadow-lg`}
+            >
+              <div className="text-center">
+                <span className={`text-3xl sm:text-4xl font-bold ${getScoreTextColor(roundedScore)}`}>
+                  {roundedScore}
+                </span>
+                <span className="text-muted-foreground text-sm block">/ 10</span>
+              </div>
+            </div>
+            <Badge className={`${getScoreColor(roundedScore)} text-sm px-3 py-1 border`}>
+              <Trophy className="h-3.5 w-3.5 mr-1" />
+              {getScoreLabel(roundedScore)}
+            </Badge>
+          </div>
+        </motion.div>
+
+        <Separator />
+
+        {/* Radar Chart */}
+        {answers.length > 0 && (
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            custom={2}
+            variants={fadeInUp}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <BarChart3 className="h-5 w-5 text-primary" />
+                  Performance Overview
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="w-full h-[280px] sm:h-[340px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
+                      <PolarGrid stroke="hsl(var(--border))" />
+                      <PolarAngleAxis
+                        dataKey="question"
+                        tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }}
+                      />
+                      <PolarRadiusAxis
+                        angle={90}
+                        domain={[0, 10]}
+                        tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
+                        tickCount={6}
+                      />
+                      <Radar
+                        name="Score"
+                        dataKey="score"
+                        stroke="hsl(var(--primary))"
+                        fill="hsl(var(--primary))"
+                        fillOpacity={0.2}
+                        strokeWidth={2}
+                      />
+                    </RadarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {/* Question Breakdown */}
+        {answers.length > 0 && (
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            custom={3}
+            variants={fadeInUp}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <Target className="h-5 w-5 text-primary" />
+                  Question Breakdown
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Accordion type="multiple" className="w-full">
+                  {answers.map((answer, index) => (
+                    <AccordionItem key={index} value={`question-${index}`}>
+                      <AccordionTrigger className="hover:no-underline">
+                        <div className="flex items-center gap-3 flex-wrap">
+                          <span className="font-semibold text-sm sm:text-base">
+                            Q{index + 1}.
+                          </span>
+                          <span className="text-sm text-muted-foreground line-clamp-1 max-w-[200px] sm:max-w-[400px]">
+                            {answer.question}
+                          </span>
+                          <Badge
+                            className={`${getScoreColor(answer.score)} text-xs ml-auto shrink-0 border`}
+                          >
+                            {answer.score}/10
+                          </Badge>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="space-y-4 pl-2 sm:pl-4">
+                          {/* Question Text */}
+                          <div>
+                            <p className="text-sm font-medium text-foreground">
+                              {answer.question}
+                            </p>
+                          </div>
+
+                          {/* User Answer (collapsible via sub-accordion) */}
+                          <Accordion type="single" collapsible className="w-full">
+                            <AccordionItem value="user-answer" className="border-b-0">
+                              <AccordionTrigger className="py-2 text-sm hover:no-underline">
+                                <span className="text-muted-foreground">
+                                  Your Answer
+                                </span>
+                              </AccordionTrigger>
+                              <AccordionContent>
+                                <p className="text-sm text-muted-foreground bg-muted/50 rounded-lg p-3 leading-relaxed whitespace-pre-wrap">
+                                  {answer.userAnswer || 'No answer provided.'}
+                                </p>
+                              </AccordionContent>
+                            </AccordionItem>
+                          </Accordion>
+
+                          {/* Score */}
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium">Score:</span>
+                            <Badge className={`${getScoreColor(answer.score)} border`}>
+                              {answer.score}/10
+                            </Badge>
+                          </div>
+
+                          {/* AI Feedback */}
+                          <div>
+                            <p className="text-sm font-medium mb-1.5 flex items-center gap-1.5">
+                              <Star className="h-4 w-4 text-amber-500" />
+                              AI Feedback
+                            </p>
+                            <p className="text-sm text-muted-foreground leading-relaxed">
+                              {answer.feedback}
+                            </p>
+                          </div>
+
+                          {/* Sample Answer */}
+                          <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 dark:bg-emerald-950/30 dark:border-emerald-800 p-4">
+                            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mb-2 flex items-center gap-1.5">
+                              <CheckCircle2 className="h-4 w-4" />
+                              Sample Answer
+                            </p>
+                            <p className="text-sm text-emerald-800/80 dark:text-emerald-300/80 leading-relaxed whitespace-pre-wrap">
+                              {answer.sampleAnswer}
+                            </p>
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {/* Strengths & Areas to Improve */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Strengths */}
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            custom={4}
+            variants={fadeInUp}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <TrendingUp className="h-5 w-5 text-emerald-500" />
+                  Strengths
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {strengths.length > 0 ? (
+                  <ul className="space-y-3">
+                    {strengths.map((a, i) => {
+                      const qIndex = answers.indexOf(a);
+                      return (
+                        <li
+                          key={i}
+                          className="flex items-start gap-2 text-sm"
+                        >
+                          <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+                          <span>
+                            <span className="font-medium">Q{qIndex + 1}:</span>{' '}
+                            <span className="text-muted-foreground line-clamp-2">
+                              {a.question}
+                            </span>
+                            <Badge
+                              className={`${getScoreColor(a.score)} text-xs ml-2 border align-middle`}
+                            >
+                              {a.score}/10
+                            </Badge>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Keep practicing to identify your strengths!
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Areas to Improve */}
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            custom={5}
+            variants={fadeInUp}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <AlertTriangle className="h-5 w-5 text-amber-500" />
+                  Areas to Improve
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {improvements.length > 0 ? (
+                  <ul className="space-y-3">
+                    {improvements.map((a, i) => {
+                      const qIndex = answers.indexOf(a);
+                      return (
+                        <li
+                          key={i}
+                          className="flex items-start gap-2 text-sm"
+                        >
+                          <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 shrink-0" />
+                          <span>
+                            <span className="font-medium">Q{qIndex + 1}:</span>{' '}
+                            <span className="text-muted-foreground line-clamp-2">
+                              {a.question}
+                            </span>
+                            <Badge
+                              className={`${getScoreColor(a.score)} text-xs ml-2 border align-middle`}
+                            >
+                              {a.score}/10
+                            </Badge>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Great job! No critical areas need immediate attention.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+
+        {/* Recommended Topics */}
+        {recommendedTopics.length > 0 && (
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            custom={6}
+            variants={fadeInUp}
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <BookOpen className="h-5 w-5 text-primary" />
+                  Recommended Topics to Study
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Based on your weaker areas, we recommend focusing on these topics:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {recommendedTopics.map((topic, i) => (
+                    <Badge
+                      key={i}
+                      variant="secondary"
+                      className="text-sm px-3 py-1.5 bg-primary/10 text-primary hover:bg-primary/15 cursor-default"
+                    >
+                      <BookOpen className="h-3.5 w-3.5 mr-1.5" />
+                      {topic}
+                    </Badge>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        <Separator />
+
+        {/* Action Buttons */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          custom={7}
+          variants={fadeInUp}
+          className="flex flex-col sm:flex-row items-center justify-center gap-3 pb-8"
+        >
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={handleBackToDashboard}
+            className="w-full sm:w-auto"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Dashboard
+          </Button>
+          <Button
+            size="lg"
+            onClick={handleStartNew}
+            className="w-full sm:w-auto"
+          >
+            <Play className="mr-2 h-4 w-4" />
+            Start New Interview
+          </Button>
+        </motion.div>
+      </main>
+    </div>
+  );
+}
