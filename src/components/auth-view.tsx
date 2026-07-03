@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAppStore } from '@/store/app-store';
-import { Mail, Lock, User, ArrowLeft, Loader2, Sparkles } from 'lucide-react';
+import { Mail, Lock, User, ArrowLeft, Loader2, Sparkles, Brain, Eye, EyeOff } from 'lucide-react';
 
 const registerSchema = z
   .object({
@@ -44,6 +44,8 @@ export default function AuthView() {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<FieldError[]>([]);
   const [apiError, setApiError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Register state
   const [regName, setRegName] = useState('');
@@ -167,14 +169,20 @@ export default function AuthView() {
     errors.find((e) => e.field === field)?.message;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 px-4 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-white to-emerald-50/30 px-4 py-12 relative overflow-hidden">
+      {/* Background decorative elements */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-20 -right-20 h-60 w-60 rounded-full bg-emerald-100/50 blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 h-60 w-60 rounded-full bg-teal-100/50 blur-3xl" />
+      </div>
+
       {/* Back link */}
       <motion.button
         initial={{ opacity: 0, x: -10 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3 }}
         onClick={() => setView('landing')}
-        className="mb-8 flex items-center gap-2 text-sm text-slate-500 transition-colors hover:text-slate-700"
+        className="mb-8 flex items-center gap-2 text-sm text-slate-500 transition-colors hover:text-slate-700 relative z-10 cursor-pointer"
       >
         <ArrowLeft className="size-4" />
         Back to Home
@@ -184,14 +192,14 @@ export default function AuthView() {
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
-        className="w-full max-w-md"
+        className="w-full max-w-md relative z-10"
       >
-        <Card className="border-slate-200 shadow-lg py-0">
+        <Card className="border-slate-200/80 shadow-xl shadow-slate-200/50 py-0">
           <CardContent className="p-6 sm:p-8">
             {/* Branding */}
             <div className="mb-6 text-center">
-              <div className="mx-auto mb-3 inline-flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                <Sparkles className="size-5" />
+              <div className="mx-auto mb-3 inline-flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-600/25">
+                <Brain className="size-5 text-white" />
               </div>
               <h1 className="text-xl font-bold text-slate-900">InterviewAI</h1>
               <p className="mt-1 text-sm text-slate-500">
@@ -202,7 +210,7 @@ export default function AuthView() {
             </div>
 
             {/* Tab Toggle */}
-            <div className="mb-6 flex rounded-lg bg-slate-100 p-1">
+            <div className="mb-6 flex rounded-xl bg-slate-100 p-1">
               {(['login', 'register'] as Tab[]).map((t) => (
                 <button
                   key={t}
@@ -211,7 +219,7 @@ export default function AuthView() {
                     setTab(t);
                     clearErrors();
                   }}
-                  className={`relative flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                  className={`relative flex-1 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                     tab === t
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'text-slate-500 hover:text-slate-700'
@@ -250,88 +258,124 @@ export default function AuthView() {
                 >
                   {/* Name */}
                   <div className="space-y-2">
-                    <Label htmlFor="reg-name">Full Name</Label>
+                    <Label htmlFor="reg-name" className="text-sm font-medium">Full Name</Label>
                     <div className="relative">
                       <User className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                       <Input
                         id="reg-name"
                         placeholder="John Doe"
-                        className="pl-10"
+                        className="pl-10 h-11 rounded-lg border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
                         value={regName}
                         onChange={(e) => setRegName(e.target.value)}
                         autoComplete="name"
                       />
                     </div>
                     {getFieldError('name') && (
-                      <p className="text-sm text-red-500">{getFieldError('name')}</p>
+                      <motion.p
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-sm text-red-500"
+                      >
+                        {getFieldError('name')}
+                      </motion.p>
                     )}
                   </div>
 
                   {/* Email */}
                   <div className="space-y-2">
-                    <Label htmlFor="reg-email">Email</Label>
+                    <Label htmlFor="reg-email" className="text-sm font-medium">Email</Label>
                     <div className="relative">
                       <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                       <Input
                         id="reg-email"
                         type="email"
                         placeholder="you@example.com"
-                        className="pl-10"
+                        className="pl-10 h-11 rounded-lg border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
                         value={regEmail}
                         onChange={(e) => setRegEmail(e.target.value)}
                         autoComplete="email"
                       />
                     </div>
                     {getFieldError('email') && (
-                      <p className="text-sm text-red-500">{getFieldError('email')}</p>
+                      <motion.p
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-sm text-red-500"
+                      >
+                        {getFieldError('email')}
+                      </motion.p>
                     )}
                   </div>
 
                   {/* Password */}
                   <div className="space-y-2">
-                    <Label htmlFor="reg-password">Password</Label>
+                    <Label htmlFor="reg-password" className="text-sm font-medium">Password</Label>
                     <div className="relative">
                       <Lock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                       <Input
                         id="reg-password"
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
                         placeholder="Min. 6 characters"
-                        className="pl-10"
+                        className="pl-10 pr-10 h-11 rounded-lg border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
                         value={regPassword}
                         onChange={(e) => setRegPassword(e.target.value)}
                         autoComplete="new-password"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
                     </div>
                     {getFieldError('password') && (
-                      <p className="text-sm text-red-500">{getFieldError('password')}</p>
+                      <motion.p
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-sm text-red-500"
+                      >
+                        {getFieldError('password')}
+                      </motion.p>
                     )}
                   </div>
 
                   {/* Confirm Password */}
                   <div className="space-y-2">
-                    <Label htmlFor="reg-confirm">Confirm Password</Label>
+                    <Label htmlFor="reg-confirm" className="text-sm font-medium">Confirm Password</Label>
                     <div className="relative">
                       <Lock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                       <Input
                         id="reg-confirm"
-                        type="password"
+                        type={showConfirmPassword ? 'text' : 'password'}
                         placeholder="Repeat your password"
-                        className="pl-10"
+                        className="pl-10 pr-10 h-11 rounded-lg border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
                         value={regConfirmPassword}
                         onChange={(e) => setRegConfirmPassword(e.target.value)}
                         autoComplete="new-password"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                      >
+                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
                     </div>
                     {getFieldError('confirmPassword') && (
-                      <p className="text-sm text-red-500">
+                      <motion.p
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-sm text-red-500"
+                      >
                         {getFieldError('confirmPassword')}
-                      </p>
+                      </motion.p>
                     )}
                   </div>
 
                   <Button
                     type="submit"
-                    className="h-11 w-full cursor-pointer rounded-lg bg-emerald-600 font-semibold text-white hover:bg-emerald-500"
+                    className="h-11 w-full cursor-pointer rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 font-semibold text-white hover:from-emerald-400 hover:to-emerald-500 shadow-lg shadow-emerald-600/20 transition-all duration-300 mt-2"
                     disabled={isLoading}
                   >
                     {isLoading ? (
@@ -340,7 +384,10 @@ export default function AuthView() {
                         Creating Account...
                       </>
                     ) : (
-                      'Create Account'
+                      <>
+                        <Sparkles className="size-4 mr-1" />
+                        Create Account
+                      </>
                     )}
                   </Button>
                 </motion.form>
@@ -357,47 +404,66 @@ export default function AuthView() {
                 >
                   {/* Email */}
                   <div className="space-y-2">
-                    <Label htmlFor="login-email">Email</Label>
+                    <Label htmlFor="login-email" className="text-sm font-medium">Email</Label>
                     <div className="relative">
                       <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                       <Input
                         id="login-email"
                         type="email"
                         placeholder="you@example.com"
-                        className="pl-10"
+                        className="pl-10 h-11 rounded-lg border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
                         autoComplete="email"
                       />
                     </div>
                     {getFieldError('email') && (
-                      <p className="text-sm text-red-500">{getFieldError('email')}</p>
+                      <motion.p
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-sm text-red-500"
+                      >
+                        {getFieldError('email')}
+                      </motion.p>
                     )}
                   </div>
 
                   {/* Password */}
                   <div className="space-y-2">
-                    <Label htmlFor="login-password">Password</Label>
+                    <Label htmlFor="login-password" className="text-sm font-medium">Password</Label>
                     <div className="relative">
                       <Lock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                       <Input
                         id="login-password"
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
                         placeholder="Enter your password"
-                        className="pl-10"
+                        className="pl-10 pr-10 h-11 rounded-lg border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20"
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         autoComplete="current-password"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
                     </div>
                     {getFieldError('password') && (
-                      <p className="text-sm text-red-500">{getFieldError('password')}</p>
+                      <motion.p
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-sm text-red-500"
+                      >
+                        {getFieldError('password')}
+                      </motion.p>
                     )}
                   </div>
 
                   <Button
                     type="submit"
-                    className="h-11 w-full cursor-pointer rounded-lg bg-emerald-600 font-semibold text-white hover:bg-emerald-500"
+                    className="h-11 w-full cursor-pointer rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 font-semibold text-white hover:from-emerald-400 hover:to-emerald-500 shadow-lg shadow-emerald-600/20 transition-all duration-300 mt-2"
                     disabled={isLoading}
                   >
                     {isLoading ? (

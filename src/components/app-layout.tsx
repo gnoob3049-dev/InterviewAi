@@ -1,6 +1,7 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { ReactNode, useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAppStore, type AppView } from '@/store/app-store';
 import {
   LayoutDashboard,
@@ -8,6 +9,10 @@ import {
   LogOut,
   Brain,
   ArrowLeft,
+  User,
+  Mail,
+  ChevronUp,
+  Settings,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -20,6 +25,8 @@ const navItems: { view: AppView; label: string; icon: ReactNode; showDuringInter
 export function AppLayout({ children }: { children: ReactNode }) {
   const { view, setView, user, logout, interview } = useAppStore();
   const isInInterview = view === 'new-interview' && interview.questions.length > 0;
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
 
   const getInitials = (name: string) => {
     return name
@@ -30,18 +37,29 @@ export function AppLayout({ children }: { children: ReactNode }) {
       .slice(0, 2);
   };
 
+  // Close profile dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50">
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 flex-col bg-slate-900 text-white shrink-0">
         {/* Logo */}
         <div className="flex items-center gap-3 px-6 py-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-600/30">
             <Brain className="h-5 w-5 text-white" />
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-tight">InterviewAI</h1>
-            <p className="text-[11px] text-slate-400">AI-Powered Prep</p>
+            <p className="text-[11px] text-slate-400 tracking-wide">AI-Powered Prep</p>
           </div>
         </div>
 
@@ -51,14 +69,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <nav className="flex-1 px-3 py-4 space-y-1">
           {/* Section label */}
           <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
-            History
+            Navigation
           </p>
 
           {navItems.map((item) => {
             const isActive = view === item.view;
             return (
-              <button
+              <motion.button
                 key={item.view}
+                whileTap={{ scale: 0.97 }}
                 onClick={() => {
                   if (item.view === 'new-interview' && isInInterview) {
                     const confirmed = window.confirm(
@@ -74,60 +93,104 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 }}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 border-l-2 ${
                   isActive
-                    ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 border-l-emerald-400'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white border-l-transparent hover:scale-[1.02] active:scale-[0.98]'
+                    ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 border-l-emerald-300'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white border-l-transparent'
                 }`}
               >
                 {item.icon}
                 {item.label}
-              </button>
+              </motion.button>
             );
           })}
 
           {/* Separator before CTA */}
-          <div className="pt-4 pb-1">
+          <div className="pt-6 pb-1">
             <Separator className="bg-slate-700/50" />
           </div>
 
+          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+            Quick Actions
+          </p>
+
           {/* New Interview CTA */}
-          <Button
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => {
               useAppStore.getState().resetInterview();
               setView('new-interview');
             }}
-            className="w-full gap-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 mt-2 cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white shadow-lg shadow-emerald-600/20 transition-all duration-200"
           >
             <PlusCircle className="h-4 w-4" />
             New Interview
-          </Button>
+          </motion.button>
         </nav>
 
         {/* User info at bottom */}
         <div className="px-3 pb-4">
           <Separator className="bg-slate-700/50 mb-4" />
-          <div className="flex items-center gap-3 px-3 py-2">
-            <Avatar className="h-8 w-8">
-              <AvatarFallback className="bg-emerald-600 text-white text-xs font-semibold">
-                {user ? getInitials(user.name) : '?'}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-white truncate">
-                {user?.name || 'User'}
-              </p>
-              <p className="text-xs text-slate-400 truncate">
-                {user?.email || ''}
-              </p>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 text-slate-400 hover:text-white hover:bg-slate-800"
-              onClick={logout}
-              title="Sign out"
+          <div ref={profileRef} className="relative">
+            <button
+              onClick={() => setProfileOpen(!profileOpen)}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition-colors"
             >
-              <LogOut className="h-4 w-4" />
-            </Button>
+              <Avatar className="h-8 w-8 ring-2 ring-emerald-500/30">
+                <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-xs font-bold">
+                  {user ? getInitials(user.name) : '?'}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0 text-left">
+                <p className="text-sm font-medium text-white truncate">
+                  {user?.name || 'User'}
+                </p>
+                <p className="text-xs text-slate-400 truncate">
+                  {user?.email || ''}
+                </p>
+              </div>
+              <motion.div
+                animate={{ rotate: profileOpen ? 180 : 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <ChevronUp className="h-4 w-4 text-slate-400" />
+              </motion.div>
+            </button>
+
+            {/* Profile Dropdown */}
+            <AnimatePresence>
+              {profileOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -5, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -5, scale: 0.95 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute bottom-full left-0 right-0 mb-2 mx-1 bg-slate-800 border border-slate-700 rounded-xl shadow-xl overflow-hidden z-50"
+                >
+                  <div className="p-3 border-b border-slate-700">
+                    <div className="flex items-center gap-2 text-xs text-slate-400">
+                      <User className="h-3.5 w-3.5" />
+                      <span>{user?.name}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                      <Mail className="h-3.5 w-3.5" />
+                      <span>{user?.email}</span>
+                    </div>
+                  </div>
+                  <div className="p-1.5">
+                    <button
+                      onClick={() => {
+                        setProfileOpen(false);
+                        logout();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Sign Out
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </aside>
@@ -135,7 +198,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Mobile header */}
-        <header className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 shrink-0">
+        <header className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 shrink-0 shadow-sm">
           <div className="flex items-center gap-2">
             {view !== 'dashboard' && (
               <Button
@@ -147,23 +210,27 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 <ArrowLeft className="h-4 w-4" />
               </Button>
             )}
-            <Brain className="h-5 w-5 text-emerald-600" />
-            <span className="font-semibold text-slate-900">
-              {view === 'dashboard' && 'Dashboard'}
-              {view === 'new-interview' && 'New Interview'}
-              {view === 'results' && 'Results'}
-              {view === 'session-detail' && 'Session Detail'}
-            </span>
+            <div className="flex items-center gap-2">
+              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500">
+                <Brain className="h-3.5 w-3.5 text-white" />
+              </div>
+              <span className="font-semibold text-slate-900 text-sm">
+                {view === 'dashboard' && 'Dashboard'}
+                {view === 'new-interview' && 'New Interview'}
+                {view === 'results' && 'Results'}
+                {view === 'session-detail' && 'Session Detail'}
+              </span>
+            </div>
           </div>
           <Avatar className="h-7 w-7">
-            <AvatarFallback className="bg-emerald-600 text-white text-[10px] font-semibold">
+            <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-[10px] font-bold">
               {user ? getInitials(user.name) : '?'}
             </AvatarFallback>
           </Avatar>
         </header>
 
         {/* Mobile bottom nav */}
-        <nav className="md:hidden flex items-center justify-around py-2 bg-white border-t border-slate-200 shrink-0">
+        <nav className="md:hidden flex items-center justify-around py-2 bg-white border-t border-slate-200 shrink-0 shadow-[0_-1px_3px_rgba(0,0,0,0.05)]">
           <button
             onClick={() => {
               if (isInInterview) {
@@ -175,31 +242,36 @@ export function AppLayout({ children }: { children: ReactNode }) {
               }
               setView('dashboard');
             }}
-            className={`flex flex-col items-center gap-0.5 px-4 py-1 text-xs ${
+            className={`flex flex-col items-center gap-0.5 px-4 py-1 text-xs transition-colors ${
               view === 'dashboard'
-                ? 'text-emerald-600'
+                ? 'text-emerald-600 font-medium'
                 : 'text-slate-500'
             }`}
           >
             <LayoutDashboard className="h-5 w-5" />
             Dashboard
           </button>
-          <button
+          <motion.button
+            whileTap={{ scale: 0.9 }}
             onClick={() => {
               useAppStore.getState().resetInterview();
               setView('new-interview');
             }}
-            className={`flex flex-col items-center gap-0.5 px-4 py-1 text-xs ${
+            className={`flex flex-col items-center gap-0.5 px-4 py-1 text-xs transition-colors ${
               view === 'new-interview'
-                ? 'text-emerald-600'
+                ? 'text-emerald-600 font-medium'
                 : 'text-slate-500'
             }`}
           >
-            <PlusCircle className="h-5 w-5" />
+            <div className="flex h-8 w-8 -mt-4 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
+              <PlusCircle className="h-5 w-5" />
+            </div>
             New
-          </button>
+          </motion.button>
           <button
-            onClick={logout}
+            onClick={() => {
+              logout();
+            }}
             className="flex flex-col items-center gap-0.5 px-4 py-1 text-xs text-slate-500"
           >
             <LogOut className="h-5 w-5" />

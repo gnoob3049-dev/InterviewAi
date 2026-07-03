@@ -12,9 +12,14 @@ import {
   ChevronUp,
   AlertCircle,
   CheckCircle,
+  Star,
+  Download,
+  Copy,
+  Check,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -36,16 +41,16 @@ function getScoreColor(score: number): string {
   return 'text-red-600 bg-red-100 border-red-300';
 }
 
-function getDifficultyVariant(
-  difficulty: string
-): 'default' | 'secondary' | 'destructive' | 'outline' {
-  switch (difficulty?.toLowerCase()) {
-    case 'easy':
-      return 'secondary';
-    case 'hard':
-      return 'destructive';
+function getDifficultyBadgeClass(difficulty: string): string {
+  switch (difficulty) {
+    case 'Junior':
+      return 'bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800';
+    case 'Mid':
+      return 'bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:border-violet-800';
+    case 'Senior':
+      return 'bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800';
     default:
-      return 'outline';
+      return '';
   }
 }
 
@@ -80,6 +85,7 @@ export default function SessionDetailView() {
   const [error, setError] = useState<string | null>(null);
   const [jobDescExpanded, setJobDescExpanded] = useState(false);
   const [expandedQuestions, setExpandedQuestions] = useState<Set<number>>(new Set());
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!detailSessionId || !token) return;
@@ -119,6 +125,34 @@ export default function SessionDetailView() {
       }
       return next;
     });
+  };
+
+  const handleCopySummary = async () => {
+    if (!session) return;
+    const answers = session.answers || [];
+    const lines: string[] = [
+      `InterviewAI Session Review`,
+      `Date: ${formatDate(session.createdAt)}`,
+      `Difficulty: ${session.difficulty}`,
+      `Score: ${session.averageScore?.toFixed(1) ?? 'N/A'} / 10`,
+      '',
+    ];
+
+    answers.forEach((a, i) => {
+      lines.push(`Q${i + 1}: ${a.question}`);
+      lines.push(`  Score: ${a.score}/10`);
+      lines.push(`  Feedback: ${a.feedback}`);
+      lines.push('');
+    });
+
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopied(true);
+      toast.success('Summary copied!');
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error('Failed to copy');
+    }
   };
 
   if (loading) {
@@ -183,26 +217,29 @@ export default function SessionDetailView() {
           custom={1}
           variants={fadeInUp}
         >
-          <Card>
+          <Card className="overflow-hidden">
+            <div className="h-1 bg-gradient-to-r from-emerald-400 to-teal-400" />
             <CardHeader>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <CardTitle className="text-xl sm:text-2xl">Session Review</CardTitle>
-                  <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground flex-wrap">
-                    <span className="flex items-center gap-1">
+                  <div className="flex items-center gap-3 mt-2 text-sm text-muted-foreground flex-wrap">
+                    <span className="flex items-center gap-1.5">
                       <Calendar className="h-4 w-4" />
                       {formatDate(session.createdAt)}
                     </span>
                     {isCompleted && session.averageScore !== null && (
-                      <span className="flex items-center gap-1">
-                        <Award className="h-4 w-4" />
-                        Score: {Math.round(session.averageScore * 10) / 10}/10
+                      <span className="flex items-center gap-1.5 font-medium">
+                        <Award className="h-4 w-4 text-emerald-500" />
+                        <span className={session.averageScore >= 8 ? 'text-emerald-600' : session.averageScore >= 5 ? 'text-amber-600' : 'text-red-600'}>
+                          {Math.round(session.averageScore * 10) / 10}/10
+                        </span>
                       </span>
                     )}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant={getDifficultyVariant(session.difficulty)}>
+                  <Badge variant="outline" className={getDifficultyBadgeClass(session.difficulty)}>
                     {session.difficulty}
                   </Badge>
                   <Badge
@@ -239,7 +276,7 @@ export default function SessionDetailView() {
           variants={fadeInUp}
         >
           <Card>
-            <CardHeader>
+            <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <FileText className="h-5 w-5 text-primary" />
                 Job Description
@@ -256,7 +293,7 @@ export default function SessionDetailView() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setJobDescExpanded(!jobDescExpanded)}
-                  className="mt-2 text-primary hover:text-primary/80 p-0 h-auto"
+                  className="mt-2 text-primary hover:text-primary/80 p-0 h-auto text-xs"
                 >
                   {jobDescExpanded ? (
                     <>
@@ -276,23 +313,66 @@ export default function SessionDetailView() {
         {/* Completed Content */}
         {isCompleted && answers.length > 0 && (
           <>
+            {/* Quick Stats */}
+            <motion.div
+              initial="hidden"
+              animate="visible"
+              custom={2.5}
+              variants={fadeInUp}
+              className="grid grid-cols-3 gap-3"
+            >
+              <Card className="text-center py-4">
+                <p className="text-2xl font-bold text-emerald-600">{answers.filter(a => a.score >= 8).length}</p>
+                <p className="text-xs text-muted-foreground mt-1">Strong</p>
+              </Card>
+              <Card className="text-center py-4">
+                <p className="text-2xl font-bold text-amber-600">{answers.filter(a => a.score >= 5 && a.score < 8).length}</p>
+                <p className="text-xs text-muted-foreground mt-1">Average</p>
+              </Card>
+              <Card className="text-center py-4">
+                <p className="text-2xl font-bold text-red-600">{answers.filter(a => a.score < 5).length}</p>
+                <p className="text-xs text-muted-foreground mt-1">Weak</p>
+              </Card>
+            </motion.div>
+
             <Separator />
 
+            {/* Copy summary button */}
             <motion.div
               initial="hidden"
               animate="visible"
               custom={3}
               variants={fadeInUp}
-              className="space-y-1"
+              className="flex items-center justify-between"
             >
-              <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <h2 className="text-lg font-semibold flex items-center gap-2">
                 <Award className="h-5 w-5 text-primary" />
                 Questions & Answers ({answers.length})
               </h2>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleCopySummary}
+                className="gap-1.5 text-xs"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy Summary
+                  </>
+                )}
+              </Button>
             </motion.div>
 
             {answers.map((answer, index) => {
               const isExpanded = expandedQuestions.has(index);
+              const scoreBarWidth = (answer.score / 10) * 100;
+              const scoreBarColor = answer.score >= 8 ? 'bg-emerald-500' : answer.score >= 5 ? 'bg-amber-500' : 'bg-red-500';
               return (
                 <motion.div
                   key={index}
@@ -301,13 +381,13 @@ export default function SessionDetailView() {
                   custom={Math.min(index + 4, 12)}
                   variants={fadeInUp}
                 >
-                  <Card className="overflow-hidden">
+                  <Card className="overflow-hidden transition-shadow hover:shadow-md">
                     {/* Question Header */}
                     <button
                       onClick={() => toggleQuestion(index)}
-                      className="w-full text-left"
+                      className="w-full text-left cursor-pointer"
                     >
-                      <CardHeader className="pb-4 cursor-pointer hover:bg-muted/30 transition-colors">
+                      <CardHeader className="pb-4 hover:bg-muted/30 transition-colors">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-start gap-3 flex-1 min-w-0">
                             <span className="shrink-0 w-7 h-7 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center mt-0.5">
@@ -330,6 +410,14 @@ export default function SessionDetailView() {
                             )}
                           </div>
                         </div>
+                        {/* Score bar preview when collapsed */}
+                        {!isExpanded && (
+                          <div className="mt-3 ml-10">
+                            <div className="h-1.5 w-full max-w-[200px] rounded-full bg-muted overflow-hidden">
+                              <div className={`h-full rounded-full ${scoreBarColor} transition-all duration-500`} style={{ width: `${scoreBarWidth}%` }} />
+                            </div>
+                          </div>
+                        )}
                       </CardHeader>
                     </button>
 
@@ -348,9 +436,28 @@ export default function SessionDetailView() {
                           </div>
                         </div>
 
+                        {/* Score */}
+                        <div className="flex items-center gap-3">
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                            Score
+                          </p>
+                          <Badge className={`${getScoreColor(answer.score)} border`}>
+                            {answer.score}/10
+                          </Badge>
+                          <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${scoreBarWidth}%` }}
+                              transition={{ duration: 0.6, ease: 'easeOut' }}
+                              className={`h-full rounded-full ${scoreBarColor}`}
+                            />
+                          </div>
+                        </div>
+
                         {/* Feedback */}
                         <div>
-                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
+                            <Star className="h-3.5 w-3.5 text-amber-500" />
                             AI Feedback
                           </p>
                           <p className="text-sm text-foreground leading-relaxed">
@@ -360,7 +467,8 @@ export default function SessionDetailView() {
 
                         {/* Sample Answer */}
                         <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 dark:bg-emerald-950/30 dark:border-emerald-800 p-4">
-                          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wide mb-1.5">
+                          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
+                            <CheckCircle className="h-3.5 w-3.5" />
                             Sample Answer
                           </p>
                           <p className="text-sm text-emerald-800/80 dark:text-emerald-300/80 leading-relaxed whitespace-pre-wrap">
@@ -386,7 +494,9 @@ export default function SessionDetailView() {
           >
             <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-800">
               <CardContent className="pt-6 flex flex-col items-center text-center gap-3 py-10">
-                <Clock className="h-10 w-10 text-amber-500" />
+                <div className="rounded-2xl bg-amber-100 dark:bg-amber-900/50 p-4 mb-2">
+                  <Clock className="h-10 w-10 text-amber-500" />
+                </div>
                 <div>
                   <h3 className="font-semibold text-lg text-amber-800 dark:text-amber-300">
                     Session In Progress
@@ -396,6 +506,15 @@ export default function SessionDetailView() {
                     more questions and get detailed feedback.
                   </p>
                 </div>
+                <Button
+                  onClick={() => {
+                    setDetailSessionId(null);
+                    setView('new-interview');
+                  }}
+                  className="mt-2 bg-emerald-600 hover:bg-emerald-500"
+                >
+                  Start New Interview
+                </Button>
               </CardContent>
             </Card>
           </motion.div>

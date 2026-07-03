@@ -192,10 +192,10 @@ function Step1() {
               <Label
                 key={d.value}
                 htmlFor={`diff-${d.value}`}
-                className={`flex flex-col items-center gap-2 rounded-lg border-2 p-4 cursor-pointer transition-all hover:shadow-md ${
+                className={`flex flex-col items-center gap-2 rounded-lg border-2 p-4 cursor-pointer transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 relative ${
                   difficulty === d.value
-                    ? 'border-primary bg-primary/5 shadow-sm'
-                    : 'border-border'
+                    ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/20'
+                    : 'border-border hover:border-primary/40'
                 }`}
               >
                 <RadioGroupItem
@@ -205,6 +205,15 @@ function Step1() {
                 />
                 <span className="text-2xl">{d.icon}</span>
                 <span className="font-semibold text-sm">{d.label}</span>
+                {difficulty === d.value && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                  >
+                    <CheckCircle className="h-3 w-3" />
+                  </motion.span>
+                )}
                 <span className="text-xs text-muted-foreground text-center">
                   {d.description}
                 </span>
@@ -226,7 +235,7 @@ function Step1() {
           size="lg"
           onClick={handleGenerate}
           disabled={interview.isLoading || !jobDescription.trim()}
-          className="gap-2 min-w-[220px]"
+          className="gap-2 min-w-[220px] bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 shadow-lg shadow-emerald-600/20 transition-all duration-300"
         >
           {interview.isLoading ? (
             <>
@@ -326,6 +335,10 @@ function Step2() {
       setError('Please write your answer before submitting');
       return;
     }
+    if (answer.trim().length < 10) {
+      setError('Please provide a more detailed answer (at least 10 characters)');
+      return;
+    }
     if (!token || !interview.sessionId) return;
 
     setError(null);
@@ -409,6 +422,19 @@ function Step2() {
     }
   };
 
+  // Keyboard shortcut: Ctrl+Enter to submit
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (!currentFeedback && !isSubmitting && answer.trim().length >= 10) {
+          handleSubmitAnswer();
+        }
+      }
+    },
+    [currentFeedback, isSubmitting, answer, handleSubmitAnswer]
+  );
+
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Progress Header */}
@@ -481,13 +507,22 @@ function Step2() {
                 placeholder="Type your answer here... Be as detailed as possible. Consider explaining your thought process, relevant experience, and technical concepts."
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
+                onKeyDown={handleKeyDown}
                 className="min-h-[180px] resize-y text-sm leading-relaxed"
                 disabled={isSubmitting}
               />
               <div className="flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">
-                  {answer.length} characters
-                </p>
+                <div className="flex items-center gap-3">
+                  <p className={`text-xs ${answer.length > 0 && answer.length < 10 ? 'text-amber-500' : 'text-muted-foreground'}`}>
+                    {answer.length} characters
+                    {answer.length > 0 && answer.length < 10 && (
+                      <span className="ml-1">(min. 10)</span>
+                    )}
+                  </p>
+                  <kbd className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-border bg-muted text-[10px] text-muted-foreground font-mono">
+                    Ctrl+Enter
+                  </kbd>
+                </div>
                 {error && (
                   <span className="flex items-center gap-1 text-red-600 dark:text-red-400 text-xs">
                     <AlertCircle className="h-3.5 w-3.5" />
@@ -498,8 +533,8 @@ function Step2() {
               <div className="flex justify-end">
                 <Button
                   onClick={handleSubmitAnswer}
-                  disabled={isSubmitting || !answer.trim()}
-                  className="gap-2"
+                  disabled={isSubmitting || !answer.trim() || answer.trim().length < 10}
+                  className="gap-2 bg-emerald-600 hover:bg-emerald-500"
                 >
                   {isSubmitting ? (
                     <>

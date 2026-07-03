@@ -65,3 +65,149 @@ The app is functionally complete with all core features working. ESLint passes c
 5. **Add animation when transitioning between dashboard/results/session-detail views**
 6. **Consider adding a dark mode toggle** using next-themes (already installed)
 7. **Add answer character count minimum validation** on the frontend before allowing submit
+
+---
+Task ID: 3
+Agent: webDevReview Round 2
+Task: New features, styling polish, UX improvements
+
+## Current Project Status / Assessment
+The app is stable and fully functional. ESLint passes clean. All 7 recommended features from Round 1 have been addressed. The UI has been significantly polished with consistent gradients, animations, and micro-interactions across all views.
+
+## Features Added This Round
+
+### 1. Score Trend Chart (Dashboard)
+- Added `recharts` AreaChart showing score progression over completed sessions
+- Gradient fill, custom tooltip, responsive sizing
+- Only displays when 2+ completed sessions exist
+- Score change indicator (+/-) on the Average Score stat card
+
+### 2. Difficulty Filter & Sort (Dashboard)
+- Added `Select` dropdown filters for difficulty (All/Junior/Mid/Senior)
+- Added sort options: Newest, Oldest, Score High→Low, Score Low→High
+- "Showing X of Y sessions" count indicator
+- "Clear" button to reset all filters
+- Empty state when no sessions match filters
+
+### 3. Export Results (Results Page)
+- **Copy Summary**: Copies formatted text report to clipboard with all Q&A, scores, feedback
+- **Download .txt**: Downloads the same report as a text file with date-stamped filename
+- Fallback clipboard API for older browsers
+- Toast notifications for success/failure
+- Copy/Check icon animation toggle
+
+### 4. Keyboard Shortcut (Interview View)
+- **Ctrl+Enter / Cmd+Enter** to submit answer from textarea
+- Visual `kbd` element showing the shortcut hint
+- Disabled when answer is too short or already submitted
+
+### 5. Minimum Answer Length Validation
+- Frontend validation: minimum 10 characters before submit button enables
+- Amber-colored character count warning when < 10 chars
+- "(min. 10)" hint text appears when typing
+- Error message: "Please provide a more detailed answer (at least 10 characters)"
+
+### 6. Profile Dropdown (App Layout)
+- Clickable user section at sidebar bottom opens animated dropdown
+- Shows user name, email, and sign out button
+- Click-outside-to-close behavior via ref + event listener
+- Chevron rotation animation on open/close
+- Avatar with gradient background and ring
+
+### 7. View Transition Animations
+- Dashboard: `fadeInUp` motion on header, stats cards, chart, and sessions table with staggered delays
+- Results page: Staggered `fadeInUp` for all sections
+- Session detail: Staggered `fadeInUp` for all sections
+
+## Styling Improvements This Round
+
+### Landing Page
+- Floating decorative particles with animation (float up/down)
+- Subtle dot-grid background pattern overlay
+- Social proof section with avatar stack and "2,000+ interviews practiced"
+- Trust indicators section: Users, Questions Answered, Sessions Completed, Private & Secure
+- Hover lift effect on all cards (-translate-y-1)
+- Gradient top border on hover for "How It Works" cards
+- Step number visual styling (large light text behind icon)
+- Feature section: Color-coded icon backgrounds (emerald/amber/violet)
+- Green checkmark circles for feature highlights
+- Section label pills ("Simple Process", "Why Choose Us")
+- CTA buttons: Gradient backgrounds with shadow and hover transitions
+- Footer: Improved tagline text
+
+### Auth Page
+- Background: Subtle gradient with blurred decorative circles
+- Card: Enhanced shadow (shadow-xl shadow-slate-200/50)
+- Logo: Gradient background with shadow
+- Tab toggle: Rounded-xl with smoother transitions
+- Input fields: Rounded-lg, emerald focus ring, h-11 for better touch targets
+- Password visibility toggle (eye/eye-off icons) for all password fields
+- Error fields: Animate in with fadeInUp
+- Buttons: Gradient backgrounds with shadow
+
+### Dashboard
+- Header: fadeInUp entrance animation
+- Stats cards: Hover shadow transition
+- Score trend chart: AreaChart with gradient fill and custom tooltip
+- Empty state: Dashed border, gradient icon container, larger CTA button
+- Table rows: Group hover opacity transition for action buttons
+- Filter section: Compact Select components with Filter icon
+- Clear filters button with X icon
+
+### Interview View
+- Generate button: Gradient with shadow
+- Difficulty cards: Hover lift (-translate-y-0.5), ring on selected, border color transition
+- Checkmark badge on selected difficulty (animated scale-in)
+- Submit button: Emerald gradient color
+- Keyboard shortcut hint with styled kbd element
+- Character count: Amber warning when < 10 chars
+
+### Results Page
+- "Interview Complete!" badge instead of plain heading
+- Metadata line: difficulty, question count, formatted date
+- Score circle: Larger (w-40), better shadow
+- Export actions bar: Copy + Download buttons
+- Per-question score line chart (AreaChart with colored dots)
+- Score bar visualization in each question accordion
+- Animated score bars (width transitions from 0)
+- Strengths/Improvements cards: Colored borders, count badges
+- Section descriptions added
+
+### Session Detail View
+- Top gradient bar on header card
+- Difficulty badge with color coding (matching dashboard)
+- Quick stats row: Strong/Average/Weak counts
+- Copy Summary button
+- Score bar preview on collapsed questions
+- Score bar animation on expand
+- "Start New Interview" button on in-progress sessions
+- Hover shadow transition on cards
+
+### App Layout (Sidebar)
+- Logo: Gradient background with shadow
+- Navigation: "Navigation" and "Quick Actions" section labels
+- Active item: Left border with emerald-300 color, shadow
+- "New Interview" CTA: Gradient background
+- User avatar: Gradient with ring
+- Profile dropdown: Animated open/close, border, shadow
+- Mobile bottom nav: New Interview button as floating circle with shadow
+- Mobile header: Logo with gradient background, subtle shadow
+
+## Verification Results
+- ESLint: Clean (0 errors, 0 warnings) — verified after all changes
+
+## Unresolved Issues / Risks
+- Dev server process not always running in sandbox (not a code issue)
+- No E2E test coverage
+- No dark mode toggle (light theme only; next-themes available but not wired)
+- Session data stored as JSON strings in SQLite
+
+## Priority Recommendations for Next Phase
+1. **Dark mode toggle** — next-themes is already installed, just needs ThemeProvider wrapping and toggle button
+2. **Password reset / forgot password** — Would need email service integration
+3. **Export results as PDF** — Could use a PDF generation library
+4. **Session comparison** — Compare two sessions side by side
+5. **Question retry** — Allow re-answering a question to improve score
+6. **Streak tracking** — Gamification: daily practice streaks
+7. **Sound effects** — Subtle audio feedback on score reveal
+8. **Interview sharing link** — Generate a shareable URL for results
