@@ -15,7 +15,6 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 const navItems: { view: AppView; label: string; icon: ReactNode; showDuringInterview?: boolean }[] = [
   { view: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="h-5 w-5" /> },
-  { view: 'new-interview', label: 'New Interview', icon: <PlusCircle className="h-5 w-5" /> },
 ];
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -50,6 +49,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-1">
+          {/* Section label */}
+          <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+            History
+          </p>
+
           {navItems.map((item) => {
             const isActive = view === item.view;
             return (
@@ -68,10 +72,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   }
                   setView(item.view);
                 }}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 border-l-2 ${
                   isActive
-                    ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/25'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 border-l-emerald-400'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white border-l-transparent hover:scale-[1.02] active:scale-[0.98]'
                 }`}
               >
                 {item.icon}
@@ -79,6 +83,23 @@ export function AppLayout({ children }: { children: ReactNode }) {
               </button>
             );
           })}
+
+          {/* Separator before CTA */}
+          <div className="pt-4 pb-1">
+            <Separator className="bg-slate-700/50" />
+          </div>
+
+          {/* New Interview CTA */}
+          <Button
+            onClick={() => {
+              useAppStore.getState().resetInterview();
+              setView('new-interview');
+            }}
+            className="w-full gap-2 bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 mt-2 cursor-pointer"
+          >
+            <PlusCircle className="h-4 w-4" />
+            New Interview
+          </Button>
         </nav>
 
         {/* User info at bottom */}

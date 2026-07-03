@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { toast } from 'sonner';
 import {
   Brain,
   Send,
@@ -12,6 +13,7 @@ import {
   AlertCircle,
   Sparkles,
   RotateCcw,
+  Clock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -93,10 +95,12 @@ function Step1() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to generate questions');
+        const errorMsg = data.error || 'Failed to generate questions';
+        throw new Error(errorMsg);
       }
 
       const data = await res.json();
+      toast.success('10 questions generated!');
       setInterviewSession(
         data.sessionId,
         data.questions,
@@ -104,7 +108,9 @@ function Step1() {
         difficulty
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      const errorMsg = err instanceof Error ? err.message : 'Something went wrong';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setInterviewLoading(false);
     }
@@ -283,11 +289,27 @@ function Step2() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [startTime] = useState(() => Date.now());
+  const [elapsed, setElapsed] = useState(0);
 
   const { questions, currentQuestionIndex, answers } = interview;
   const currentQuestion = questions[currentQuestionIndex];
   const isLastQuestion = currentQuestionIndex === questions.length - 1;
   const progressValue = ((answers.length) / questions.length) * 100;
+
+  // Timer
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - startTime) / 1000));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [startTime]);
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
 
   // Auto-focus textarea on question change
   useEffect(() => {
@@ -324,7 +346,8 @@ function Step2() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to evaluate answer');
+        const errorMsg = data.error || 'Failed to evaluate answer';
+        throw new Error(errorMsg);
       }
 
       const data = await res.json();
@@ -338,8 +361,11 @@ function Step2() {
 
       addAnswer(result);
       setCurrentFeedback(result);
+      toast.success(`Answer scored ${data.score}/10`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      const errorMsg = err instanceof Error ? err.message : 'Something went wrong';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setIsSubmitting(false);
     }
@@ -364,14 +390,17 @@ function Step2() {
 
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));
-          throw new Error(data.error || 'Failed to complete interview');
+          const errorMsg = data.error || 'Failed to complete interview';
+          throw new Error(errorMsg);
         }
 
         const data = await res.json();
-        setResultsSessionId(data.sessionId || interview.sessionId!);
+        setResultsSessionId(interview.sessionId!);
         setView('results');
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to complete');
+        const errorMsg = err instanceof Error ? err.message : 'Failed to complete';
+        setError(errorMsg);
+        toast.error(errorMsg);
       } finally {
         setInterviewLoading(false);
       }
@@ -389,9 +418,15 @@ function Step2() {
             <Sparkles className="h-4 w-4" />
             Step 2 of 3
           </div>
-          <span className="text-sm text-muted-foreground font-medium">
-            {answers.length + (currentFeedback ? 0 : 1)} of {questions.length} answered
-          </span>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span className="font-mono text-sm tabular-nums">{formatTime(elapsed)}</span>
+            </div>
+            <span className="text-sm text-muted-foreground font-medium">
+              {answers.length + (currentFeedback ? 0 : 1)} of {questions.length} answered
+            </span>
+          </div>
         </div>
         <Progress value={progressValue} className="h-2" />
         <p className="text-sm text-muted-foreground">

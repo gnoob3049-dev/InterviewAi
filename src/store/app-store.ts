@@ -129,10 +129,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     })),
 
   // Results
-  resultsSessionId: null,
-  setResultsSessionId: (id) => set({ resultsSessionId: id }),
+  resultsSessionId: null as string | null,
+  setResultsSessionId: (id: string | null) => set({ resultsSessionId: id }),
 
   // Session Detail
-  detailSessionId: null,
-  setDetailSessionId: (id) => set({ detailSessionId: id }),
+  detailSessionId: null as string | null,
+  setDetailSessionId: (id: string | null) => set({ detailSessionId: id }),
 }));

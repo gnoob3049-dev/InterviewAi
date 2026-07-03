@@ -76,7 +76,7 @@ export default function LandingView() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.5 }}
-              className="mt-10"
+              className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
             >
               <Button
                 size="lg"
@@ -86,6 +86,15 @@ export default function LandingView() {
                 Start Your Mock Interview
                 <ArrowRight className="size-5" />
               </Button>
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setView('login')}
+                className="text-sm text-slate-400 transition-colors hover:text-white cursor-pointer"
+              >
+                Already have an account?{' '}
+                <span className="font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4">Sign In</span>
+              </motion.button>
             </motion.div>
           </motion.div>
         </div>
@@ -293,6 +302,26 @@ export default function LandingView() {
           </motion.div>
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-slate-400 px-4 py-12">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500">
+                <Brain className="h-4 w-4 text-white" />
+              </div>
+              <span className="text-lg font-bold text-white">InterviewAI</span>
+            </div>
+            <p className="text-sm text-center md:text-left">
+              AI-powered interview preparation. Practice smarter, not harder.
+            </p>
+            <p className="text-xs text-slate-500">
+              &copy; {new Date().getFullYear()} InterviewAI. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

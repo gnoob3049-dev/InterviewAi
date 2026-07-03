@@ -11,7 +11,9 @@ import {
   Trophy,
   Clock,
   FileText,
+  Trash2,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -149,10 +151,8 @@ export default function DashboardView() {
     switch (status) {
       case 'completed':
         return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
-      case 'in_progress':
+      case 'in-progress':
         return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
-      case 'abandoned':
-        return 'bg-gray-100 text-gray-600 dark:bg-gray-800/40 dark:text-gray-400';
       default:
         return 'bg-muted text-muted-foreground';
     }
@@ -162,18 +162,46 @@ export default function DashboardView() {
     switch (status) {
       case 'completed':
         return 'Completed';
-      case 'in_progress':
+      case 'in-progress':
         return 'In Progress';
-      case 'abandoned':
-        return 'Abandoned';
       default:
         return status;
+    }
+  };
+
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'Junior':
+        return 'bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800';
+      case 'Mid':
+        return 'bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:border-violet-800';
+      case 'Senior':
+        return 'bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800';
+      default:
+        return '';
     }
   };
 
   const handleRowClick = (id: string) => {
     setDetailSessionId(id);
     setView('session-detail');
+  };
+
+  const handleDelete = async (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    const confirmed = window.confirm('Are you sure you want to delete this session? This cannot be undone.');
+    if (!confirmed) return;
+    try {
+      const res = await fetch(`/api/interview/sessions/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to delete');
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      toast.success('Session deleted');
+    } catch {
+      toast.error('Failed to delete session');
+    }
   };
 
   if (isLoading) {
@@ -225,41 +253,54 @@ export default function DashboardView() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
+        <Card className="border-l-4 border-l-emerald-500 overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="text-sm font-medium">
+            <CardDescription className="text-sm font-medium text-muted-foreground">
               Total Interviews
             </CardDescription>
-            <FileText className="h-4 w-4 text-muted-foreground" />
+            <div className="h-9 w-9 rounded-full bg-emerald-50 flex items-center justify-center">
+              <FileText className="h-4.5 w-4.5 text-emerald-600" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{totalInterviews}</div>
+            <div className="text-3xl font-bold tracking-tight">{totalInterviews}</div>
+            <p className="text-xs text-muted-foreground mt-1">sessions completed</p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-l-4 border-l-violet-500 overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="text-sm font-medium">
+            <CardDescription className="text-sm font-medium text-muted-foreground">
               Average Score
             </CardDescription>
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            <div className="h-9 w-9 rounded-full bg-violet-50 flex items-center justify-center">
+              <BarChart3 className="h-4.5 w-4.5 text-violet-600" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{averageScore}</div>
-            <p className="text-xs text-muted-foreground mt-1">out of 10</p>
+            <div className="flex items-baseline gap-1">
+              <span className="text-3xl font-bold tracking-tight">{averageScore}</span>
+              <span className="text-sm text-muted-foreground">/ 10</span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">across all sessions</p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-l-4 border-l-amber-500 overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="text-sm font-medium">
+            <CardDescription className="text-sm font-medium text-muted-foreground">
               Best Score
             </CardDescription>
-            <Trophy className="h-4 w-4 text-muted-foreground" />
+            <div className="h-9 w-9 rounded-full bg-amber-50 flex items-center justify-center">
+              <Trophy className="h-4.5 w-4.5 text-amber-600" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold">{bestScore}</div>
-            <p className="text-xs text-muted-foreground mt-1">out of 10</p>
+            <div className="flex items-baseline gap-1">
+              <span className="text-3xl font-bold tracking-tight">{bestScore}</span>
+              <span className="text-sm text-muted-foreground">/ 10</span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">personal best</p>
           </CardContent>
         </Card>
       </div>
@@ -321,7 +362,7 @@ export default function DashboardView() {
                           </span>
                         </td>
                         <td className="p-3 align-middle">
-                          <Badge variant="outline">{session.difficulty}</Badge>
+                          <Badge variant="outline" className={getDifficultyColor(session.difficulty)}>{session.difficulty}</Badge>
                         </td>
                         <td className="p-3 align-middle">
                           {session.averageScore !== null ? (
@@ -341,18 +382,29 @@ export default function DashboardView() {
                           </Badge>
                         </td>
                         <td className="p-3 align-middle text-right">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="gap-1"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleRowClick(session.id);
-                            }}
-                          >
-                            View
-                            <ChevronRight className="h-4 w-4" />
-                          </Button>
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-red-600"
+                              onClick={(e) => handleDelete(session.id, e)}
+                              title="Delete session"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="gap-1"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRowClick(session.id);
+                              }}
+                            >
+                              View
+                              <ChevronRight className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -388,7 +440,7 @@ export default function DashboardView() {
                   </p>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-xs">
+                      <Badge variant="outline" className={`text-xs ${getDifficultyColor(session.difficulty)}`}>
                         {session.difficulty}
                       </Badge>
                       {session.averageScore !== null ? (
@@ -400,7 +452,16 @@ export default function DashboardView() {
                         </Badge>
                       ) : null}
                     </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={(e) => handleDelete(session.id, e)}
+                        className="p-1.5 rounded-md text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors"
+                        title="Delete"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    </div>
                   </div>
                 </div>
               ))}

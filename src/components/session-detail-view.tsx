@@ -105,7 +105,7 @@ export default function SessionDetailView() {
   }, [detailSessionId, token]);
 
   const handleBack = () => {
-    setDetailSessionId('');
+    setDetailSessionId(null);
     setView('dashboard');
   };
 

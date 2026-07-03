@@ -144,13 +144,13 @@ export default function ResultsView() {
   }, [resultsSessionId, token]);
 
   const handleBackToDashboard = () => {
-    setResultsSessionId('');
+    setResultsSessionId(null);
     setView('dashboard');
   };
 
   const handleStartNew = () => {
     resetInterview();
-    setResultsSessionId('');
+    setResultsSessionId(null);
     setView('new-interview');
   };
 
