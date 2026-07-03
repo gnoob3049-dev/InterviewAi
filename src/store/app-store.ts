@@ -64,6 +64,10 @@ interface AppState {
   // Session Detail
   detailSessionId: string | null;
   setDetailSessionId: (id: string) => void;
+
+  // Onboarding
+  hasSeenOnboarding: boolean;
+  setHasSeenOnboarding: () => void;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -135,4 +139,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   // Session Detail
   detailSessionId: null as string | null,
   setDetailSessionId: (id: string | null) => set({ detailSessionId: id }),
+
+  // Onboarding
+  hasSeenOnboarding: typeof window !== 'undefined' ? localStorage.getItem('interview-ai-onboarded') === 'true' : false,
+  setHasSeenOnboarding: () => {
+    localStorage.setItem('interview-ai-onboarded', 'true');
+    set({ hasSeenOnboarding: true });
+  },
 }));

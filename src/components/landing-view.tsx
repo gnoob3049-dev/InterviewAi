@@ -180,11 +180,11 @@ export default function LandingView() {
         </div>
 
         {/* Bottom wave fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-background to-transparent" />
       </section>
 
       {/* How It Works Section */}
-      <section className="bg-white px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <section className="bg-background px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <motion.div
             initial="hidden"
@@ -281,7 +281,7 @@ export default function LandingView() {
       </section>
 
       {/* Features Section */}
-      <section className="bg-gradient-to-b from-slate-50 to-white px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+      <section className="bg-muted/50 px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <div className="mx-auto max-w-6xl">
           <motion.div
             initial="hidden"

@@ -169,7 +169,7 @@ export default function AuthView() {
     errors.find((e) => e.field === field)?.message;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-white to-emerald-50/30 px-4 py-12 relative overflow-hidden">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-muted/50 via-background to-emerald-500/5 px-4 py-12 relative overflow-hidden">
       {/* Background decorative elements */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -top-20 -right-20 h-60 w-60 rounded-full bg-emerald-100/50 blur-3xl" />
@@ -182,7 +182,7 @@ export default function AuthView() {
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3 }}
         onClick={() => setView('landing')}
-        className="mb-8 flex items-center gap-2 text-sm text-slate-500 transition-colors hover:text-slate-700 relative z-10 cursor-pointer"
+        className="mb-8 flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground relative z-10 cursor-pointer"
       >
         <ArrowLeft className="size-4" />
         Back to Home
@@ -201,8 +201,8 @@ export default function AuthView() {
               <div className="mx-auto mb-3 inline-flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-600/25">
                 <Brain className="size-5 text-white" />
               </div>
-              <h1 className="text-xl font-bold text-slate-900">InterviewAI</h1>
-              <p className="mt-1 text-sm text-slate-500">
+              <h1 className="text-xl font-bold text-foreground">InterviewAI</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
                 {tab === 'register'
                   ? 'Create your account to get started'
                   : 'Welcome back! Sign in to continue'}
@@ -210,7 +210,7 @@ export default function AuthView() {
             </div>
 
             {/* Tab Toggle */}
-            <div className="mb-6 flex rounded-xl bg-slate-100 p-1">
+            <div className="mb-6 flex rounded-xl bg-muted p-1">
               {(['login', 'register'] as Tab[]).map((t) => (
                 <button
                   key={t}
@@ -221,8 +221,8 @@ export default function AuthView() {
                   }}
                   className={`relative flex-1 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                     tab === t
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700'
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {t === 'login' ? 'Sign In' : 'Create Account'}

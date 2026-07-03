@@ -211,3 +211,79 @@ The app is stable and fully functional. ESLint passes clean. All 7 recommended f
 6. **Streak tracking** — Gamification: daily practice streaks
 7. **Sound effects** — Subtle audio feedback on score reveal
 8. **Interview sharing link** — Generate a shareable URL for results
+
+---
+Task ID: 4
+Agent: webDevReview Round 3
+Task: Dark mode, onboarding, streak tracking, styling polish
+
+## Current Project Status / Assessment
+App is stable with 0 lint errors. All features from rounds 1-3 working. This round focused on the top-priority recommendations: dark mode, onboarding UX, and gamification.
+
+## Features Added This Round
+
+### 1. Dark Mode Toggle
+- Created `ThemeProvider` wrapper using `next-themes` (installed but not wired)
+- Added `ThemeProvider` to `layout.tsx` wrapping the entire app
+- Created `ThemeToggle` component using `useTheme` hook (no useState hack)
+- Added toggle to: mobile header, sidebar profile dropdown
+- Sidebar: Text label "Dark Mode" / "Light Mode" with Moon/Sun icon (reactive via hook)
+- Mobile: Icon-only `ThemeToggle` button next to avatar
+- Updated CSS classes across landing, auth, app-layout for dark mode:
+  - `bg-white` → `bg-background`, `bg-slate-50` → `bg-muted/50`, `text-slate-*` → `text-foreground`/`text-muted-foreground`
+  - Tab toggle, card borders, text colors all theme-aware
+
+### 2. Onboarding Welcome Modal
+- New component: `src/components/onboarding-modal.tsx`
+- Shows automatically for first-time users (0 sessions, hasn't seen onboarding)
+- 3-step intro: AI-Powered Questions → Real-Time Scoring → Track Your Growth
+- Pro tip section showing Ctrl+Enter keyboard shortcut
+- Two CTAs: "Start Your First Interview" (primary) / "Go to Dashboard" (secondary)
+- Animated entrance (scale + fade), spring icon animation, staggered step reveals
+- Persists "seen" state via `localStorage` in Zustand store
+- Store updated: added `hasSeenOnboarding` and `setHasSeenOnboarding` to `app-store.ts`
+
+### 3. Practice Streak Tracking
+- Calculated client-side from session dates using `date-fns`
+- Logic: Counts consecutive unique days with completed sessions (today or yesterday must have one)
+- Displays as 4th stats card on dashboard (orange accent, Flame icon)
+- Shows "🔥 keep it going!" when active, "Start practicing today" when 0
+- Fire emoji streak badge next to Dashboard title (animated spring entrance)
+- Orange gradient pill: `from-orange-500 to-amber-500` with shadow
+- Stats grid changed from 3-col to responsive 4-col (sm:2, lg:4)
+
+## Styling Improvements This Round
+
+### Dark Mode CSS
+- Landing page: wave fade uses `from-background` instead of `from-white`
+- Auth page: gradient uses `from-muted/50 via-background`, tab toggle uses `bg-muted`
+- Auth page: text uses `text-foreground`/`text-muted-foreground` instead of hardcoded slate
+- App layout: main wrapper uses `bg-background` instead of `bg-slate-50`
+- Mobile header/nav: uses `bg-background border-border` instead of `bg-white border-slate-200`
+
+### Dashboard Polish
+- Stats grid: 4-column layout on large screens, 2-column on medium
+- Streak card: Dynamic border color (orange when active, muted when 0)
+- Streak icon: Dynamic color matching streak state
+
+### Onboarding Modal Polish
+- Top gradient bar (emerald-400 to emerald-500)
+- Step cards: Colored icon backgrounds with dark mode support
+- Kbd elements for keyboard shortcut display
+- Backdrop blur effect
+
+## Verification Results
+- ESLint: Clean (0 errors, 0 warnings)
+
+## Unresolved Issues / Risks
+- Dev server process dies intermittently in sandbox (not a code issue)
+- No E2E test coverage
+- Session data stored as JSON strings in SQLite
+
+## Priority Recommendations for Next Phase
+1. **Question retry** — Allow re-answering a specific question from session detail
+2. **Session comparison** — Side-by-side comparison of two sessions
+3. **Export results as PDF** — Use a PDF generation library
+4. **Sound effects** — Subtle audio on score reveal
+5. **Profile settings** — Edit user name from the sidebar dropdown
+6. **Interview timer per-question** — Show time spent per question in results

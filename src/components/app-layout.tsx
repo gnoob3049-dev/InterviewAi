@@ -2,6 +2,7 @@
 
 import { ReactNode, useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from 'next-themes';
 import { useAppStore, type AppView } from '@/store/app-store';
 import {
   LayoutDashboard,
@@ -12,11 +13,13 @@ import {
   User,
   Mail,
   ChevronUp,
-  Settings,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const navItems: { view: AppView; label: string; icon: ReactNode; showDuringInterview?: boolean }[] = [
   { view: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="h-5 w-5" /> },
@@ -24,6 +27,7 @@ const navItems: { view: AppView; label: string; icon: ReactNode; showDuringInter
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const { view, setView, user, logout, interview } = useAppStore();
+  const { theme, setTheme } = useTheme();
   const isInInterview = view === 'new-interview' && interview.questions.length > 0;
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -49,7 +53,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
+    <div className="flex h-screen overflow-hidden bg-background">
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 flex-col bg-slate-900 text-white shrink-0">
         {/* Logo */}
@@ -178,6 +182,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   </div>
                   <div className="p-1.5">
                     <button
+                      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+                    >
+                      {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+                      {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+                    </button>
+                    <button
                       onClick={() => {
                         setProfileOpen(false);
                         logout();
@@ -198,7 +209,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Mobile header */}
-        <header className="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 shrink-0 shadow-sm">
+        <header className="md:hidden flex items-center justify-between px-4 py-3 bg-background border-b border-border shrink-0 shadow-sm">
           <div className="flex items-center gap-2">
             {view !== 'dashboard' && (
               <Button
@@ -222,15 +233,18 @@ export function AppLayout({ children }: { children: ReactNode }) {
               </span>
             </div>
           </div>
-          <Avatar className="h-7 w-7">
-            <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-[10px] font-bold">
-              {user ? getInitials(user.name) : '?'}
-            </AvatarFallback>
-          </Avatar>
+          <div className="flex items-center gap-1">
+            <ThemeToggle className="h-8 w-8" />
+            <Avatar className="h-7 w-7">
+              <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-[10px] font-bold">
+                {user ? getInitials(user.name) : '?'}
+              </AvatarFallback>
+            </Avatar>
+          </div>
         </header>
 
         {/* Mobile bottom nav */}
-        <nav className="md:hidden flex items-center justify-around py-2 bg-white border-t border-slate-200 shrink-0 shadow-[0_-1px_3px_rgba(0,0,0,0.05)]">
+        <nav className="md:hidden flex items-center justify-around py-2 bg-background border-t border-border shrink-0 shadow-[0_-1px_3px_rgba(0,0,0,0.05)]">
           <button
             onClick={() => {
               if (isInInterview) {
