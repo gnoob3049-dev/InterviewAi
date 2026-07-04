@@ -36,9 +36,9 @@ interface SessionDetail {
 }
 
 function getScoreColor(score: number): string {
-  if (score >= 8) return 'text-emerald-600 bg-emerald-100 border-emerald-300';
-  if (score >= 5) return 'text-amber-600 bg-amber-100 border-amber-300';
-  return 'text-red-600 bg-red-100 border-red-300';
+  if (score >= 8) return 'text-teal-600 bg-teal-100 border-teal-300 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800';
+  if (score >= 5) return 'text-amber-600 bg-amber-100 border-amber-300 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800';
+  return 'text-rose-600 bg-rose-100 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-800';
 }
 
 function getDifficultyBadgeClass(difficulty: string): string {
@@ -218,7 +218,7 @@ export default function SessionDetailView() {
           variants={fadeInUp}
         >
           <Card className="overflow-hidden">
-            <div className="h-1 bg-gradient-to-r from-emerald-400 to-teal-400" />
+            <div className="h-1 bg-gradient-to-r from-rose-400 to-orange-400" />
             <CardHeader>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
@@ -230,8 +230,8 @@ export default function SessionDetailView() {
                     </span>
                     {isCompleted && session.averageScore !== null && (
                       <span className="flex items-center gap-1.5 font-medium">
-                        <Award className="h-4 w-4 text-emerald-500" />
-                        <span className={session.averageScore >= 8 ? 'text-emerald-600' : session.averageScore >= 5 ? 'text-amber-600' : 'text-red-600'}>
+                        <Award className={`h-4 w-4 ${session.averageScore >= 8 ? 'text-teal-500' : session.averageScore >= 5 ? 'text-amber-500' : 'text-rose-500'}`} />
+                        <span className={session.averageScore >= 8 ? 'text-teal-600' : session.averageScore >= 5 ? 'text-amber-600' : 'text-rose-600'}>
                           {Math.round(session.averageScore * 10) / 10}/10
                         </span>
                       </span>
@@ -246,7 +246,7 @@ export default function SessionDetailView() {
                     variant={isCompleted ? 'default' : 'outline'}
                     className={
                       isCompleted
-                        ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+                        ? 'bg-teal-100 text-teal-700 border-teal-200 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800'
                         : 'text-amber-600 border-amber-200 bg-amber-50'
                     }
                   >
@@ -322,7 +322,7 @@ export default function SessionDetailView() {
               className="grid grid-cols-3 gap-3"
             >
               <Card className="text-center py-4">
-                <p className="text-2xl font-bold text-emerald-600">{answers.filter(a => a.score >= 8).length}</p>
+                <p className="text-2xl font-bold text-teal-600">{answers.filter(a => a.score >= 8).length}</p>
                 <p className="text-xs text-muted-foreground mt-1">Strong</p>
               </Card>
               <Card className="text-center py-4">
@@ -330,7 +330,7 @@ export default function SessionDetailView() {
                 <p className="text-xs text-muted-foreground mt-1">Average</p>
               </Card>
               <Card className="text-center py-4">
-                <p className="text-2xl font-bold text-red-600">{answers.filter(a => a.score < 5).length}</p>
+                <p className="text-2xl font-bold text-rose-600">{answers.filter(a => a.score < 5).length}</p>
                 <p className="text-xs text-muted-foreground mt-1">Weak</p>
               </Card>
             </motion.div>
@@ -357,7 +357,7 @@ export default function SessionDetailView() {
               >
                 {copied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <Check className="h-3.5 w-3.5 text-teal-600" />
                     Copied
                   </>
                 ) : (
@@ -372,7 +372,7 @@ export default function SessionDetailView() {
             {answers.map((answer, index) => {
               const isExpanded = expandedQuestions.has(index);
               const scoreBarWidth = (answer.score / 10) * 100;
-              const scoreBarColor = answer.score >= 8 ? 'bg-emerald-500' : answer.score >= 5 ? 'bg-amber-500' : 'bg-red-500';
+              const scoreBarColor = answer.score >= 8 ? 'bg-teal-500' : answer.score >= 5 ? 'bg-amber-500' : 'bg-rose-500';
               return (
                 <motion.div
                   key={index}
@@ -390,7 +390,7 @@ export default function SessionDetailView() {
                       <CardHeader className="pb-4 hover:bg-muted/30 transition-colors">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-start gap-3 flex-1 min-w-0">
-                            <span className="shrink-0 w-7 h-7 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center mt-0.5">
+                            <span className="shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-rose-500 to-orange-400 text-white text-xs font-bold flex items-center justify-center mt-0.5">
                               {index + 1}
                             </span>
                             <p className="text-sm font-medium leading-snug">
@@ -466,12 +466,12 @@ export default function SessionDetailView() {
                         </div>
 
                         {/* Sample Answer */}
-                        <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 dark:bg-emerald-950/30 dark:border-emerald-800 p-4">
-                          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
+                        <div className="rounded-lg border border-teal-200 bg-teal-50/80 dark:bg-teal-950/30 dark:border-teal-800 p-4">
+                          <p className="text-xs font-semibold text-teal-700 dark:text-teal-400 uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
                             <CheckCircle className="h-3.5 w-3.5" />
                             Sample Answer
                           </p>
-                          <p className="text-sm text-emerald-800/80 dark:text-emerald-300/80 leading-relaxed whitespace-pre-wrap">
+                          <p className="text-sm text-teal-800/80 dark:text-teal-300/80 leading-relaxed whitespace-pre-wrap">
                             {answer.sampleAnswer}
                           </p>
                         </div>
@@ -511,7 +511,7 @@ export default function SessionDetailView() {
                     setDetailSessionId(null);
                     setView('new-interview');
                   }}
-                  className="mt-2 bg-emerald-600 hover:bg-emerald-500"
+                  className="mt-2 bg-gradient-to-r from-rose-500 to-orange-400 hover:from-rose-400 hover:to-orange-300 shadow-lg shadow-rose-500/20"
                 >
                   Start New Interview
                 </Button>
@@ -530,7 +530,7 @@ export default function SessionDetailView() {
           variants={fadeInUp}
           className="flex justify-center pb-8"
         >
-          <Button variant="outline" size="lg" onClick={handleBack}>
+          <Button variant="outline" size="lg" onClick={handleBack} className="hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/20 dark:hover:text-rose-400 dark:hover:border-rose-800">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Dashboard
           </Button>

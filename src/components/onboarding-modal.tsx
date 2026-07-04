@@ -16,7 +16,7 @@ const steps = [
     icon: Brain,
     title: 'AI-Powered Questions',
     description: 'Paste any job description and our AI generates 10 tailored interview questions — 6 technical and 4 behavioral.',
-    color: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/50',
+    color: 'bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 border-rose-100 dark:border-rose-900/50',
   },
   {
     icon: Target,
@@ -28,7 +28,7 @@ const steps = [
     icon: BarChart3,
     title: 'Track Your Growth',
     description: 'See your scores improve over time with trend charts, identify strengths, and find areas to focus on.',
-    color: 'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400 border-violet-100 dark:border-violet-900/50',
+    color: 'bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400 border-teal-100 dark:border-teal-900/50',
   },
 ];
 
@@ -55,7 +55,7 @@ export function OnboardingModal({ open, onClose, onStartInterview }: OnboardingM
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
             <Card className="w-full max-w-lg shadow-2xl border-0 overflow-hidden">
-              <div className="h-1.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500" />
+              <div className="h-1.5 bg-gradient-to-r from-rose-400 via-orange-400 to-amber-400" />
               <CardContent className="p-6 sm:p-8">
                 {/* Close button */}
                 <button
@@ -71,7 +71,7 @@ export function OnboardingModal({ open, onClose, onStartInterview }: OnboardingM
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}
-                    className="mx-auto mb-4 inline-flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-xl shadow-emerald-600/25"
+                    className="mx-auto mb-4 inline-flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-orange-400 shadow-xl shadow-rose-500/25"
                   >
                     <Sparkles className="size-7 text-white" />
                   </motion.div>
@@ -127,7 +127,7 @@ export function OnboardingModal({ open, onClose, onStartInterview }: OnboardingM
                 >
                   <Button
                     onClick={onStartInterview}
-                    className="flex-1 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 shadow-lg shadow-emerald-600/20 gap-2"
+                    className="flex-1 bg-gradient-to-r from-rose-500 to-orange-400 hover:from-rose-400 hover:to-orange-300 shadow-lg shadow-rose-500/20 gap-2"
                   >
                     Start Your First Interview
                     <ArrowRight className="h-4 w-4" />

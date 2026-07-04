@@ -54,10 +54,10 @@ import { useAppStore, type SessionSummary } from '@/store/app-store';
 function getScoreColor(score: number | null): string {
   if (score === null) return 'bg-muted text-muted-foreground border-muted';
   if (score >= 8)
-    return 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-800';
+    return 'bg-teal-100 text-teal-800 border-teal-200 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800';
   if (score >= 5)
     return 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800';
-  return 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-800';
+  return 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-800';
 }
 
 function truncateText(text: string, maxLength: number): string {
@@ -67,16 +67,19 @@ function truncateText(text: string, maxLength: number): string {
 
 function StatsSkeleton() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      {[1, 2, 3].map((i) => (
-        <Card key={i}>
-          <CardHeader className="pb-2">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {[1, 2, 3, 4].map((i) => (
+        <div
+          key={i}
+          className={`rounded-2xl border bg-card p-4 ${i === 1 ? 'lg:col-span-2' : ''}`}
+        >
+          <div className="flex items-center justify-between pb-2">
             <Skeleton className="h-4 w-24" />
-          </CardHeader>
-          <CardContent>
-            <Skeleton className="h-8 w-16" />
-          </CardContent>
-        </Card>
+            <Skeleton className="h-9 w-9 rounded-full" />
+          </div>
+          <Skeleton className="h-8 w-16" />
+          <Skeleton className="h-3 w-20 mt-2" />
+        </div>
       ))}
     </div>
   );
@@ -84,7 +87,7 @@ function StatsSkeleton() {
 
 function TableSkeleton() {
   return (
-    <Card>
+    <Card className="rounded-2xl">
       <CardHeader>
         <Skeleton className="h-6 w-48" />
         <Skeleton className="h-4 w-64" />
@@ -109,15 +112,15 @@ function TableSkeleton() {
 
 function EmptyState() {
   return (
-    <Card className="border-dashed border-2">
+    <Card className="border-dashed border-2 rounded-2xl">
       <CardContent className="flex flex-col items-center justify-center py-16 px-6">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
-          className="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/30 p-6 mb-6 border border-emerald-100 dark:border-emerald-900/50"
+          className="rounded-2xl bg-gradient-to-br from-rose-50 to-orange-50 dark:from-rose-950/30 dark:to-orange-950/30 p-6 mb-6 border border-rose-100 dark:border-rose-900/50"
         >
-          <Sparkles className="h-12 w-12 text-emerald-500" />
+          <Sparkles className="h-12 w-12 text-rose-500" />
         </motion.div>
         <h3 className="text-xl font-semibold mb-2">No Interview Sessions Yet</h3>
         <p className="text-muted-foreground text-center max-w-md mb-8 leading-relaxed">
@@ -127,7 +130,7 @@ function EmptyState() {
         <Button
           size="lg"
           onClick={() => useAppStore.getState().setView('new-interview')}
-          className="gap-2 bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/20"
+          className="gap-2 bg-gradient-to-r from-rose-500 to-orange-400 text-white hover:from-rose-400 hover:to-orange-300 shadow-lg shadow-rose-500/25"
         >
           <Plus className="h-5 w-5" />
           Start Your First Interview
@@ -144,7 +147,7 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
       <div className="bg-popover border border-border rounded-lg shadow-lg px-3 py-2 text-sm">
         <p className="text-muted-foreground text-xs mb-1">{label}</p>
         <p className="font-semibold">
-          <span className="text-emerald-600">{payload[0].value.toFixed(1)}</span>
+          <span className="text-rose-500">{payload[0].value.toFixed(1)}</span>
           <span className="text-muted-foreground"> / 10</span>
         </p>
       </div>
@@ -362,7 +365,7 @@ export default function DashboardView() {
             <Skeleton className="h-8 w-48 mb-2" />
             <Skeleton className="h-4 w-64" />
           </div>
-          <Skeleton className="h-11 w-48" />
+          <Skeleton className="h-11 w-48 rounded-xl" />
         </div>
         <StatsSkeleton />
         <TableSkeleton />
@@ -404,7 +407,7 @@ export default function DashboardView() {
         <Button
           size="lg"
           onClick={() => setView('new-interview')}
-          className="gap-2 self-start bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/20"
+          className="gap-2 self-start bg-gradient-to-r from-rose-500 to-orange-400 text-white hover:from-rose-400 hover:to-orange-300 shadow-lg shadow-rose-500/25 rounded-xl"
         >
           <Plus className="h-5 w-5" />
           Start New Interview
@@ -413,27 +416,28 @@ export default function DashboardView() {
 
       {/* Error State */}
       {error && (
-        <Card className="border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30">
+        <Card className="border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30 rounded-2xl">
           <CardContent className="pt-6">
             <p className="text-red-700 dark:text-red-300">{error}</p>
           </CardContent>
         </Card>
       )}
 
-      {/* Stats Cards */}
+      {/* Stats Cards — Bento Grid */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.1 }}
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        <Card className="border-l-4 border-l-emerald-500 overflow-hidden hover:shadow-md transition-shadow">
+        {/* Total Sessions — spans 2 cols on lg for bento feel */}
+        <Card className="lg:col-span-2 rounded-2xl border-l-4 border-l-rose-400 overflow-hidden hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardDescription className="text-sm font-medium text-muted-foreground">
-              Total Interviews
+              Total Sessions
             </CardDescription>
-            <div className="h-9 w-9 rounded-full bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center">
-              <FileText className="h-4.5 w-4.5 text-emerald-600" />
+            <div className="h-9 w-9 rounded-full bg-rose-50 dark:bg-rose-950/50 flex items-center justify-center">
+              <FileText className="h-4.5 w-4.5 text-rose-500" />
             </div>
           </CardHeader>
           <CardContent>
@@ -442,13 +446,14 @@ export default function DashboardView() {
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-violet-500 overflow-hidden hover:shadow-md transition-shadow">
+        {/* Average Score */}
+        <Card className="rounded-2xl border-l-4 border-l-teal-400 overflow-hidden hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardDescription className="text-sm font-medium text-muted-foreground">
               Average Score
             </CardDescription>
-            <div className="h-9 w-9 rounded-full bg-violet-50 dark:bg-violet-950/50 flex items-center justify-center">
-              <BarChart3 className="h-4.5 w-4.5 text-violet-600" />
+            <div className="h-9 w-9 rounded-full bg-teal-50 dark:bg-teal-950/50 flex items-center justify-center">
+              <BarChart3 className="h-4.5 w-4.5 text-teal-500" />
             </div>
           </CardHeader>
           <CardContent>
@@ -456,7 +461,7 @@ export default function DashboardView() {
               <span className="text-3xl font-bold tracking-tight">{averageScore}</span>
               <span className="text-sm text-muted-foreground">/ 10</span>
               {scoreChange !== null && scoreChange !== 0 && (
-                <span className={`text-xs font-medium ml-2 flex items-center gap-0.5 ${scoreChange > 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+                <span className={`text-xs font-medium ml-2 flex items-center gap-0.5 ${scoreChange > 0 ? 'text-teal-600' : 'text-rose-500'}`}>
                   <TrendingUp className={`h-3.5 w-3.5 ${scoreChange < 0 ? 'rotate-180' : ''}`} />
                   {scoreChange > 0 ? '+' : ''}{scoreChange.toFixed(1)}
                 </span>
@@ -466,13 +471,14 @@ export default function DashboardView() {
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-amber-500 overflow-hidden hover:shadow-md transition-shadow">
+        {/* Best Score */}
+        <Card className="rounded-2xl border-l-4 border-l-amber-400 overflow-hidden hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardDescription className="text-sm font-medium text-muted-foreground">
               Best Score
             </CardDescription>
             <div className="h-9 w-9 rounded-full bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center">
-              <Trophy className="h-4.5 w-4.5 text-amber-600" />
+              <Trophy className="h-4.5 w-4.5 text-amber-500" />
             </div>
           </CardHeader>
           <CardContent>
@@ -484,7 +490,8 @@ export default function DashboardView() {
           </CardContent>
         </Card>
 
-        <Card className={`border-l-4 overflow-hidden hover:shadow-md transition-shadow ${streak > 0 ? 'border-l-orange-500' : 'border-l-muted-foreground/30'}`}>
+        {/* Practice Streak */}
+        <Card className={`rounded-2xl border-l-4 overflow-hidden hover:shadow-md transition-shadow ${streak > 0 ? 'border-l-orange-400' : 'border-l-muted-foreground/30'}`}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardDescription className="text-sm font-medium text-muted-foreground">
               Practice Streak
@@ -512,10 +519,10 @@ export default function DashboardView() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
         >
-          <Card>
+          <Card className="rounded-2xl">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-lg">
-                <TrendingUp className="h-5 w-5 text-emerald-500" />
+                <TrendingUp className="h-5 w-5 text-rose-500" />
                 Score Progression
               </CardTitle>
               <CardDescription>
@@ -528,8 +535,8 @@ export default function DashboardView() {
                   <AreaChart data={scoreTrendData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
                     <defs>
                       <linearGradient id="scoreGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.2} />
+                        <stop offset="95%" stopColor="#F43F5E" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
@@ -550,11 +557,11 @@ export default function DashboardView() {
                     <Area
                       type="monotone"
                       dataKey="score"
-                      stroke="#10b981"
+                      stroke="#F43F5E"
                       strokeWidth={2.5}
                       fill="url(#scoreGradient)"
-                      dot={{ r: 4, fill: '#10b981', strokeWidth: 2, stroke: '#fff' }}
-                      activeDot={{ r: 6, fill: '#10b981', strokeWidth: 2, stroke: '#fff' }}
+                      dot={{ r: 4, fill: '#F43F5E', strokeWidth: 2, stroke: '#fff' }}
+                      activeDot={{ r: 6, fill: '#F43F5E', strokeWidth: 2, stroke: '#fff' }}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -573,7 +580,7 @@ export default function DashboardView() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.3 }}
         >
-          <Card>
+          <Card className="rounded-2xl">
             <CardHeader>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
@@ -584,7 +591,7 @@ export default function DashboardView() {
                 </div>
                 {/* Filters */}
                 <div className="flex items-center gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-1.5 text-sm text-rose-400">
                     <Filter className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">Filter:</span>
                   </div>
@@ -615,7 +622,7 @@ export default function DashboardView() {
                       variant="ghost"
                       size="sm"
                       onClick={clearFilters}
-                      className="h-8 gap-1 text-xs text-muted-foreground hover:text-foreground"
+                      className="h-8 gap-1 text-xs text-rose-500 hover:text-rose-600"
                     >
                       <X className="h-3 w-3" />
                       Clear
@@ -625,7 +632,7 @@ export default function DashboardView() {
               </div>
             </CardHeader>
             <CardContent>
-              {/* Filter active indicator */}
+              {/* Showing X of Y indicator */}
               {hasActiveFilters && (
                 <div className="mb-3 text-xs text-muted-foreground">
                   Showing {filteredSessions.length} of {sessions.length} sessions
@@ -672,7 +679,7 @@ export default function DashboardView() {
                           {filteredSessions.map((session) => (
                             <tr
                               key={session.id}
-                              className="border-b last:border-0 hover:bg-muted/30 transition-colors cursor-pointer group"
+                              className="border-b last:border-0 hover:bg-rose-50/50 dark:hover:bg-rose-950/20 transition-colors cursor-pointer group"
                               onClick={() => handleRowClick(session.id)}
                             >
                               <td className="p-3 align-middle">
@@ -711,7 +718,7 @@ export default function DashboardView() {
                                   <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="h-8 w-8 text-muted-foreground hover:text-red-600"
+                                    className="h-8 w-8 text-muted-foreground hover:text-rose-500 hover:bg-rose-50"
                                     onClick={(e) => handleDelete(session.id, e)}
                                     title="Delete session"
                                   >
@@ -743,7 +750,7 @@ export default function DashboardView() {
                     {filteredSessions.map((session) => (
                       <div
                         key={session.id}
-                        className="border rounded-lg p-4 hover:bg-muted/30 transition-colors cursor-pointer active:bg-muted/50"
+                        className="border rounded-lg p-4 hover:bg-rose-50/50 dark:hover:bg-rose-950/20 transition-colors cursor-pointer active:bg-rose-50 dark:active:bg-rose-950/30"
                         onClick={() => handleRowClick(session.id)}
                       >
                         <div className="flex items-start justify-between gap-2 mb-2">
@@ -780,7 +787,7 @@ export default function DashboardView() {
                           <div className="flex items-center gap-1">
                             <button
                               onClick={(e) => handleDelete(session.id, e)}
-                              className="p-1.5 rounded-md text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors"
+                              className="p-1.5 rounded-md text-muted-foreground hover:text-rose-500 hover:bg-rose-50 transition-colors"
                               title="Delete"
                             >
                               <Trash2 className="h-3.5 w-3.5" />

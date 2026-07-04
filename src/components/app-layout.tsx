@@ -54,23 +54,26 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
-      {/* Sidebar */}
-      <aside className="hidden md:flex w-64 flex-col bg-slate-900 text-white shrink-0">
+      {/* Sidebar — Floating Glass with Deep Midnight Indigo */}
+      <aside className="hidden md:flex w-64 flex-col bg-[#0D0B1A] text-white shrink-0 relative overflow-hidden">
+        {/* Subtle gradient overlay at top */}
+        <div className="absolute inset-0 bg-gradient-to-b from-rose-500/5 to-transparent pointer-events-none" />
+
         {/* Logo */}
-        <div className="flex items-center gap-3 px-6 py-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-lg shadow-emerald-600/30">
+        <div className="relative flex items-center gap-3 px-6 py-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-orange-400 shadow-lg shadow-rose-500/30">
             <Brain className="h-5 w-5 text-white" />
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-tight">InterviewAI</h1>
-            <p className="text-[11px] text-slate-400 tracking-wide">AI-Powered Prep</p>
+            <p className="text-[11px] text-rose-300/60 tracking-wide">AI-Powered Prep</p>
           </div>
         </div>
 
-        <Separator className="bg-slate-700/50" />
+        <Separator className="bg-white/5" />
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <nav className="relative flex-1 px-3 py-4 space-y-1">
           {/* Section label */}
           <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
             Navigation
@@ -97,8 +100,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 }}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 border-l-2 ${
                   isActive
-                    ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 border-l-emerald-300'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white border-l-transparent'
+                    ? 'bg-gradient-to-r from-rose-500/20 to-orange-500/10 text-rose-300 border-l-rose-400 shadow-lg shadow-rose-500/10'
+                    : 'text-slate-400 hover:bg-white/5 hover:text-slate-200 border-l-transparent'
                 }`}
               >
                 {item.icon}
@@ -109,7 +112,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
           {/* Separator before CTA */}
           <div className="pt-6 pb-1">
-            <Separator className="bg-slate-700/50" />
+            <Separator className="bg-white/5" />
           </div>
 
           <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
@@ -124,7 +127,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               useAppStore.getState().resetInterview();
               setView('new-interview');
             }}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white shadow-lg shadow-emerald-600/20 transition-all duration-200"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-gradient-to-r from-rose-500 to-orange-400 hover:from-rose-400 hover:to-orange-300 text-white shadow-lg shadow-rose-500/25 transition-all duration-200"
           >
             <PlusCircle className="h-4 w-4" />
             New Interview
@@ -132,15 +135,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </nav>
 
         {/* User info at bottom */}
-        <div className="px-3 pb-4">
-          <Separator className="bg-slate-700/50 mb-4" />
+        <div className="relative px-3 pb-4">
+          <Separator className="bg-white/5 mb-4" />
           <div ref={profileRef} className="relative">
             <button
               onClick={() => setProfileOpen(!profileOpen)}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/5 transition-colors"
             >
-              <Avatar className="h-8 w-8 ring-2 ring-emerald-500/30">
-                <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-xs font-bold">
+              <Avatar className="h-8 w-8 ring-2 ring-rose-500/20">
+                <AvatarFallback className="bg-gradient-to-br from-rose-500 to-orange-500 text-white text-xs font-bold">
                   {user ? getInitials(user.name) : '?'}
                 </AvatarFallback>
               </Avatar>
@@ -168,9 +171,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -5, scale: 0.95 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute bottom-full left-0 right-0 mb-2 mx-1 bg-slate-800 border border-slate-700 rounded-xl shadow-xl overflow-hidden z-50"
+                  className="absolute bottom-full left-0 right-0 mb-2 mx-1 bg-[#16132a] border border-white/10 rounded-xl shadow-xl overflow-hidden z-50"
                 >
-                  <div className="p-3 border-b border-slate-700">
+                  <div className="p-3 border-b border-white/10">
                     <div className="flex items-center gap-2 text-xs text-slate-400">
                       <User className="h-3.5 w-3.5" />
                       <span>{user?.name}</span>
@@ -183,7 +186,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   <div className="p-1.5">
                     <button
                       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-white/5 hover:text-white transition-colors"
                     >
                       {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
                       {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
@@ -193,7 +196,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                         setProfileOpen(false);
                         logout();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition-colors"
                     >
                       <LogOut className="h-4 w-4" />
                       Sign Out
@@ -208,8 +211,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden">
-        {/* Mobile header */}
-        <header className="md:hidden flex items-center justify-between px-4 py-3 bg-background border-b border-border shrink-0 shadow-sm">
+        {/* Mobile header — Glassmorphism */}
+        <header className="md:hidden flex items-center justify-between px-4 py-3 glass shrink-0 z-10">
           <div className="flex items-center gap-2">
             {view !== 'dashboard' && (
               <Button
@@ -222,10 +225,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
               </Button>
             )}
             <div className="flex items-center gap-2">
-              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500">
+              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-rose-500 to-orange-400">
                 <Brain className="h-3.5 w-3.5 text-white" />
               </div>
-              <span className="font-semibold text-slate-900 text-sm">
+              <span className="font-semibold text-foreground text-sm">
                 {view === 'dashboard' && 'Dashboard'}
                 {view === 'new-interview' && 'New Interview'}
                 {view === 'results' && 'Results'}
@@ -236,15 +239,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-1">
             <ThemeToggle className="h-8 w-8" />
             <Avatar className="h-7 w-7">
-              <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-[10px] font-bold">
+              <AvatarFallback className="bg-gradient-to-br from-rose-500 to-orange-500 text-white text-[10px] font-bold">
                 {user ? getInitials(user.name) : '?'}
               </AvatarFallback>
             </Avatar>
           </div>
         </header>
 
-        {/* Mobile bottom nav */}
-        <nav className="md:hidden flex items-center justify-around py-2 bg-background border-t border-border shrink-0 shadow-[0_-1px_3px_rgba(0,0,0,0.05)]">
+        {/* Mobile bottom nav — Glassmorphism */}
+        <nav className="md:hidden flex items-center justify-around py-2 glass shrink-0 z-10">
           <button
             onClick={() => {
               if (isInInterview) {
@@ -258,7 +261,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             }}
             className={`flex flex-col items-center gap-0.5 px-4 py-1 text-xs transition-colors ${
               view === 'dashboard'
-                ? 'text-emerald-600 font-medium'
+                ? 'text-rose-500 font-medium'
                 : 'text-slate-500'
             }`}
           >
@@ -273,11 +276,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
             }}
             className={`flex flex-col items-center gap-0.5 px-4 py-1 text-xs transition-colors ${
               view === 'new-interview'
-                ? 'text-emerald-600 font-medium'
+                ? 'text-rose-500 font-medium'
                 : 'text-slate-500'
             }`}
           >
-            <div className="flex h-8 w-8 -mt-4 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
+            <div className="flex h-8 w-8 -mt-4 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-orange-400 text-white shadow-lg shadow-rose-500/30">
               <PlusCircle className="h-5 w-5" />
             </div>
             New

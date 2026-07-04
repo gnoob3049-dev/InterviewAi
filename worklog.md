@@ -287,3 +287,131 @@ App is stable with 0 lint errors. All features from rounds 1-3 working. This rou
 4. **Sound effects** — Subtle audio on score reveal
 5. **Profile settings** — Edit user name from the sidebar dropdown
 6. **Interview timer per-question** — Show time spent per question in results
+---
+Task ID: 5
+Agent: main
+Task: Complete UI redesign with unique "Sunset Prism" color system and layout
+
+## Current Project Status / Assessment
+App is stable with 0 lint errors. All core flows verified via agent-browser QA (landing → auth → dashboard → interview setup → Q&A → scoring → dark mode). This round was a comprehensive visual overhaul replacing the previous emerald/green theme with a unique, warm "Sunset Prism" design system.
+
+## Design System — "Sunset Prism"
+
+### Color Palette (Unique)
+- **Primary gradient**: Rose-500 → Orange-400 (`from-rose-500 to-orange-400`) — warm coral/sunset feel
+- **Secondary accent**: Teal-500 (#14B8A6) — cool contrast
+- **Warm accent**: Amber-400/500
+- **Deep sidebar**: `#0D0B1A` (midnight indigo) — not standard slate
+- **Score system**: Teal (8-10 excellent), Amber (5-7 good), Rose (1-4 needs work) — replacing green/yellow/red
+- **Difficulty colors**: Sky (Junior), Violet (Mid), Orange (Senior) — preserved
+
+### Unique Layout Design
+- **Glassmorphism**: New `.glass` CSS utility (backdrop-blur, translucent bg)
+- **Gradient mesh**: New `.gradient-mesh` CSS utility (multi-color radial gradients)
+- **Noise texture**: New `.noise-overlay` CSS utility (subtle SVG noise)
+- **Custom scrollbar**: Warm-tinted, thin 6px scrollbar
+
+### Files Modified (8 files total)
+
+#### 1. `src/app/globals.css`
+- Replaced entire color system with warm-tinted oklch values
+- Light mode: warm white backgrounds (`oklch(0.99 0.005 60)`)
+- Dark mode: warm indigo-tinted darks (`oklch(0.13 0.015 280)`)
+- Sidebar: deep midnight indigo in both modes
+- Added `.glass`, `.gradient-mesh`, `.noise-overlay` utility classes
+- Custom scrollbar styling (warm light, indigo dark)
+- Chart colors updated to rose/teal/amber/violet
+
+#### 2. `src/components/landing-view.tsx` — Complete Rewrite
+- **Hero**: Asymmetric 60/40 layout on desktop (text left, decorative right)
+- **Dark hero background** (`bg-[#0D0B1A]`) with `gradient-mesh` overlay
+- **Glassmorphism card mockup** on right showing fake app UI (score bars, badges, progress)
+- **Gradient text**: `from-rose-400 via-orange-300 to-amber-400`
+- **Bento grid "How It Works"**: First card spans 2 columns (`lg:col-span-2`), creating asymmetric layout
+- **Color-coded steps**: Rose (Step 1), Teal (Step 2), Amber (Step 3)
+- **Features section**: Rose/amber/teal icon backgrounds, teal checkmarks
+- **Footer**: `bg-[#0D0B1A]` with rose/orange gradient logo
+
+#### 3. `src/components/auth-view.tsx` — Complete Rewrite
+- **Split panel layout**: Decorative left panel (`hidden lg:flex`) with deep gradient, form right
+- **Left panel**: Brain icon, tagline, 3 feature bullets with rose checkmarks, floating organic blobs
+- **Glassmorphism form card**: `.glass` class, rounded-2xl
+- **Rose focus rings** on all inputs
+- **Gradient submit buttons**: `from-rose-500 to-orange-400`
+
+#### 4. `src/components/app-layout.tsx` — Complete Rewrite
+- **Sidebar**: `bg-[#0D0B1A]` with subtle rose gradient overlay at top
+- **Rose/orange gradient logo** and "New Interview" CTA
+- **Active nav**: Rose-tinted gradient with left border
+- **Profile dropdown**: Deeper indigo glass (`bg-[#16132a]`), rose sign-out button
+- **Mobile header**: `.glass` class for glassmorphism
+- **Mobile bottom nav**: `.glass` class, rose active state, floating gradient "New" button
+
+#### 5. `src/components/theme-toggle.tsx` — Minor Update
+- Moon icon: `text-rose-400` (was default)
+- Sun icon: `text-amber-400` (kept)
+
+#### 6. `src/components/onboarding-modal.tsx` — Complete Rewrite
+- **Top bar**: `from-rose-400 via-orange-400 to-amber-400` gradient
+- **Rose/orange gradient** Sparkles icon
+- **Step colors**: Rose (AI), Amber (Scoring), Teal (Progress)
+- **Gradient CTA button**
+
+#### 7. `src/components/dashboard-view.tsx` — Complete Rewrite
+- **Bento grid stats**: First card spans `lg:col-span-2` creating asymmetric layout
+- **Colored left borders**: Rose (sessions), Teal (avg score), Amber (best), Orange (streak)
+- **Score chart**: Rose gradient fill, rose line/dots
+- **Rose-tinted row hover**, rose delete button
+- **Score change indicator**: Teal positive, rose negative
+- **All filter/sort/streak/onboarding logic preserved**
+
+#### 8. `src/components/interview-view.tsx` — Complete Rewrite
+- **Rose focus rings** on textarea
+- **Rose/orange gradient** generate button, submit button, progress bar
+- **Rose/orange selected difficulty checkmark badge**
+- **Timer**: `text-rose-500`
+- **ScoreBadge**: Teal (8-10), Amber (5-7), Rose (1-4)
+- **Question navigator dots**: Rose current, orange completed
+- **All Q&A logic, keyboard shortcuts, timer preserved**
+
+#### 9. `src/components/results-view.tsx` — Complete Rewrite
+- **"Interview Complete!" badge**: Rose→orange gradient
+- **Score circle ring**: Teal/amber/rose based on score
+- **Charts**: Rose stroke/fill, teal/amber/rose dots
+- **Score bars**: Teal/amber/rose
+- **Sample answer box**: Teal accent
+- **Strengths/Improvements**: Teal/amber left borders
+- **All chart logic, export logic, accordion logic preserved**
+
+#### 10. `src/components/session-detail-view.tsx` — Complete Rewrite
+- **Header gradient bar**: Rose→orange (was emerald→teal)
+- **Quick stats**: Teal (strong), Amber (average), Rose (weak)
+- **Score badges/bars**: Teal/amber/rose
+- **Rose/orange gradient** CTA buttons
+- **All expand/collapse, copy, navigation logic preserved**
+
+## Verification Results
+- ESLint: Clean (0 errors, 0 warnings)
+- Agent-browser QA: All core flows verified
+  - ✅ Landing page renders with gradient mesh and asymmetric layout
+  - ✅ Auth page split panel layout works
+  - ✅ Registration and login flow works
+  - ✅ Dashboard renders with bento grid and new color scheme
+  - ✅ Onboarding modal shows and closes correctly
+  - ✅ Interview setup with difficulty selection works
+  - ✅ Question generation via AI works
+  - ✅ Answer submission and scoring works
+  - ✅ Dark mode toggle works correctly
+  - ✅ Session list displays properly
+
+## Unresolved Issues / Risks
+- Dev server process dies intermittently in sandbox (not a code issue)
+- No E2E test coverage
+
+## Priority Recommendations for Next Phase
+1. **Question retry** — Allow re-answering a specific question from session detail
+2. **Session comparison** — Side-by-side comparison of two sessions
+3. **Export results as PDF** — Use a PDF generation library
+4. **Profile settings** — Edit user name from the sidebar dropdown
+5. **Interview timer per-question** — Show time spent per question in results
+6. **Sound effects** — Subtle audio on score reveal

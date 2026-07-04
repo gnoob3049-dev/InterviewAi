@@ -56,21 +56,21 @@ interface SessionData {
 }
 
 function getScoreColor(score: number): string {
-  if (score >= 8) return 'text-emerald-600 bg-emerald-100 border-emerald-300';
-  if (score >= 5) return 'text-amber-600 bg-amber-100 border-amber-300';
-  return 'text-red-600 bg-red-100 border-red-300';
+  if (score >= 8) return 'text-teal-600 bg-teal-100 border-teal-300 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800';
+  if (score >= 5) return 'text-amber-600 bg-amber-100 border-amber-300 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800';
+  return 'text-rose-600 bg-rose-100 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-800';
 }
 
 function getScoreRingColor(score: number): string {
-  if (score >= 8) return 'ring-emerald-400 bg-emerald-50';
-  if (score >= 5) return 'ring-amber-400 bg-amber-50';
-  return 'ring-red-400 bg-red-50';
+  if (score >= 8) return 'ring-teal-500 bg-teal-50 dark:bg-teal-950/30';
+  if (score >= 5) return 'ring-amber-500 bg-amber-50 dark:bg-amber-950/30';
+  return 'ring-rose-500 bg-rose-50 dark:bg-rose-950/30';
 }
 
 function getScoreTextColor(score: number): string {
-  if (score >= 8) return 'text-emerald-600';
-  if (score >= 5) return 'text-amber-600';
-  return 'text-red-600';
+  if (score >= 8) return 'text-teal-600 dark:text-teal-400';
+  if (score >= 5) return 'text-amber-600 dark:text-amber-400';
+  return 'text-rose-600 dark:text-rose-400';
 }
 
 function getScoreLabel(score: number): string {
@@ -83,9 +83,15 @@ function getScoreLabel(score: number): string {
 }
 
 function getScoreBadgeStyle(score: number): string {
-  if (score >= 8) return 'bg-emerald-500';
+  if (score >= 8) return 'bg-teal-500';
   if (score >= 5) return 'bg-amber-500';
-  return 'bg-red-500';
+  return 'bg-rose-500';
+}
+
+function getScoreDotColor(score: number): string {
+  if (score >= 8) return '#14B8A6';
+  if (score >= 5) return '#F59E0B';
+  return '#F43F5E';
 }
 
 function deriveTopics(questions: string[]): string[] {
@@ -307,7 +313,7 @@ export default function ResultsView() {
           variants={fadeInUp}
           className="text-center space-y-4"
         >
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 dark:bg-emerald-950/30 px-4 py-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+          <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-500 to-orange-400 text-white px-4 py-1.5 text-sm font-medium">
             <Trophy className="h-4 w-4" />
             Interview Complete!
           </div>
@@ -357,11 +363,11 @@ export default function ResultsView() {
             variant="outline"
             size="sm"
             onClick={handleCopyResults}
-            className="gap-2 text-xs"
+            className="gap-2 text-xs hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/20 dark:hover:text-rose-400 dark:hover:border-rose-800"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <Check className="h-3.5 w-3.5 text-teal-600" />
                 Copied!
               </>
             ) : (
@@ -375,7 +381,7 @@ export default function ResultsView() {
             variant="outline"
             size="sm"
             onClick={handleDownloadText}
-            className="gap-2 text-xs"
+            className="gap-2 text-xs hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/20 dark:hover:text-rose-400 dark:hover:border-rose-800"
           >
             <Download className="h-3.5 w-3.5" />
             Download .txt
@@ -395,7 +401,7 @@ export default function ResultsView() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-lg">
-                  <TrendingUp className="h-5 w-5 text-emerald-500" />
+                  <TrendingUp className="h-5 w-5 text-rose-500" />
                   Score Per Question
                 </CardTitle>
                 <CardDescription>See how your answers scored across all questions</CardDescription>
@@ -406,8 +412,8 @@ export default function ResultsView() {
                     <AreaChart data={scoreLineData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
                       <defs>
                         <linearGradient id="resultGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#10b981" stopOpacity={0.25} />
-                          <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.2} />
+                          <stop offset="95%" stopColor="#F43F5E" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
@@ -427,10 +433,10 @@ export default function ResultsView() {
                       <Area
                         type="monotone"
                         dataKey="score"
-                        stroke="#10b981"
+                        stroke="#F43F5E"
                         strokeWidth={2.5}
                         fill="url(#resultGradient)"
-                        dot={{ r: 5, fill: '#fff', strokeWidth: 2, stroke: (d: { value: number }) => d.value >= 8 ? '#10b981' : d.value >= 5 ? '#f59e0b' : '#ef4444' }}
+                        dot={{ r: 5, fill: '#fff', strokeWidth: 2, stroke: (d: { value: number }) => getScoreDotColor(d.value) }}
                         activeDot={{ r: 6, strokeWidth: 2 }}
                       />
                     </AreaChart>
@@ -475,9 +481,8 @@ export default function ResultsView() {
                       <Radar
                         name="Score"
                         dataKey="score"
-                        stroke="hsl(var(--primary))"
-                        fill="hsl(var(--primary))"
-                        fillOpacity={0.2}
+                        stroke="#F43F5E"
+                        fill="rgba(244, 63, 94, 0.15)"
                         strokeWidth={2}
                       />
                     </RadarChart>
@@ -510,7 +515,7 @@ export default function ResultsView() {
                     <AccordionItem key={index} value={`question-${index}`}>
                       <AccordionTrigger className="hover:no-underline py-4">
                         <div className="flex items-center gap-3 flex-wrap">
-                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold shrink-0">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-orange-400 text-white text-xs font-bold shrink-0">
                             {index + 1}
                           </span>
                           <span className="text-sm text-muted-foreground line-clamp-1 max-w-[180px] sm:max-w-[400px]">
@@ -578,12 +583,12 @@ export default function ResultsView() {
                           </div>
 
                           {/* Sample Answer */}
-                          <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 dark:bg-emerald-950/30 dark:border-emerald-800 p-4">
-                            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mb-2 flex items-center gap-1.5">
+                          <div className="rounded-lg border border-teal-200 bg-teal-50/80 dark:bg-teal-950/30 dark:border-teal-800 p-4">
+                            <p className="text-sm font-medium text-teal-700 dark:text-teal-400 mb-2 flex items-center gap-1.5">
                               <CheckCircle2 className="h-4 w-4" />
                               Sample Answer
                             </p>
-                            <p className="text-sm text-emerald-800/80 dark:text-emerald-300/80 leading-relaxed whitespace-pre-wrap">
+                            <p className="text-sm text-teal-800/80 dark:text-teal-300/80 leading-relaxed whitespace-pre-wrap">
                               {answer.sampleAnswer}
                             </p>
                           </div>
@@ -606,13 +611,13 @@ export default function ResultsView() {
             custom={5}
             variants={fadeInUp}
           >
-            <Card className="border-emerald-100 dark:border-emerald-900/50">
+            <Card className="border-l-4 border-l-teal-400 bg-teal-50/50 dark:bg-teal-950/10">
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-lg text-emerald-700 dark:text-emerald-400">
+                <CardTitle className="flex items-center gap-2 text-lg text-teal-700 dark:text-teal-400">
                   <TrendingUp className="h-5 w-5" />
                   Strengths
                   {strengths.length > 0 && (
-                    <Badge variant="secondary" className="ml-auto bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-400 text-xs">
+                    <Badge variant="secondary" className="ml-auto bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-400 text-xs">
                       {strengths.length}
                     </Badge>
                   )}
@@ -628,7 +633,7 @@ export default function ResultsView() {
                           key={i}
                           className="flex items-start gap-2 text-sm"
                         >
-                          <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+                          <CheckCircle2 className="h-4 w-4 text-teal-500 mt-0.5 shrink-0" />
                           <span>
                             <span className="font-medium">Q{qIndex + 1}:</span>{' '}
                             <span className="text-muted-foreground line-clamp-2">
@@ -660,7 +665,7 @@ export default function ResultsView() {
             custom={6}
             variants={fadeInUp}
           >
-            <Card className="border-amber-100 dark:border-amber-900/50">
+            <Card className="border-l-4 border-l-amber-400 bg-amber-50/50 dark:bg-amber-950/10">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-lg text-amber-700 dark:text-amber-400">
                   <AlertTriangle className="h-5 w-5" />
@@ -758,7 +763,7 @@ export default function ResultsView() {
             variant="outline"
             size="lg"
             onClick={handleBackToDashboard}
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/20 dark:hover:text-rose-400 dark:hover:border-rose-800"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Dashboard
@@ -766,7 +771,7 @@ export default function ResultsView() {
           <Button
             size="lg"
             onClick={handleStartNew}
-            className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/20"
+            className="w-full sm:w-auto bg-gradient-to-r from-rose-500 to-orange-400 hover:from-rose-400 hover:to-orange-300 shadow-lg shadow-rose-500/20"
           >
             <Play className="mr-2 h-4 w-4" />
             Start New Interview

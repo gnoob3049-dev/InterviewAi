@@ -1,0 +1,810 @@
+     1→     1→'use client';
+     2→     2→
+     3→     3→import { useEffect, useState, useMemo } from 'react';
+     4→     4→import { format, differenceInCalendarDays, isToday, isYesterday, subDays } from 'date-fns';
+     5→     5→import { motion } from 'framer-motion';
+     6→     6→import {
+     7→     7→  LineChart,
+     8→     8→  Line,
+     9→     9→  XAxis,
+    10→    10→  YAxis,
+    11→    11→  CartesianGrid,
+    12→    12→  Tooltip,
+    13→    13→  ResponsiveContainer,
+    14→    14→  Area,
+    15→    15→  AreaChart,
+    16→    16→} from 'recharts';
+    17→    17→import {
+    18→    18→  Plus,
+    19→    19→  Calendar,
+    20→    20→  Award,
+    21→    21→  BarChart3,
+    22→    22→  ChevronRight,
+    23→    23→  Trophy,
+    24→    24→  Clock,
+    25→    25→  FileText,
+    26→    26→  Trash2,
+    27→    27→  Filter,
+    28→    28→  TrendingUp,
+    29→    29→  Sparkles,
+    30→    30→  X,
+    31→    31→  Flame,
+    32→    32→} from 'lucide-react';
+    33→    33→import { toast } from 'sonner';
+    34→    34→import { Button } from '@/components/ui/button';
+    35→    35→import { OnboardingModal } from '@/components/onboarding-modal';
+    36→    36→import {
+    37→    37→  Card,
+    38→    38→  CardContent,
+    39→    39→  CardHeader,
+    40→    40→  CardTitle,
+    41→    41→  CardDescription,
+    42→    42→} from '@/components/ui/card';
+    43→    43→import { Badge } from '@/components/ui/badge';
+    44→    44→import { Skeleton } from '@/components/ui/skeleton';
+    45→    45→import {
+    46→    46→  Select,
+    47→    47→  SelectContent,
+    48→    48→  SelectItem,
+    49→    49→  SelectTrigger,
+    50→    50→  SelectValue,
+    51→    51→} from '@/components/ui/select';
+    52→    52→import { useAppStore, type SessionSummary } from '@/store/app-store';
+    53→    53→
+    54→    54→function getScoreColor(score: number | null): string {
+    55→    55→  if (score === null) return 'bg-muted text-muted-foreground border-muted';
+    56→    56→  if (score >= 8)
+    57→    57→    return 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-800';
+    58→    58→  if (score >= 5)
+    59→    59→    return 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800';
+    60→    60→  return 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-800';
+    61→    61→}
+    62→    62→
+    63→    63→function truncateText(text: string, maxLength: number): string {
+    64→    64→  if (text.length <= maxLength) return text;
+    65→    65→  return text.substring(0, maxLength) + '...';
+    66→    66→}
+    67→    67→
+    68→    68→function StatsSkeleton() {
+    69→    69→  return (
+    70→    70→    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    71→    71→      {[1, 2, 3].map((i) => (
+    72→    72→        <Card key={i}>
+    73→    73→          <CardHeader className="pb-2">
+    74→    74→            <Skeleton className="h-4 w-24" />
+    75→    75→          </CardHeader>
+    76→    76→          <CardContent>
+    77→    77→            <Skeleton className="h-8 w-16" />
+    78→    78→          </CardContent>
+    79→    79→        </Card>
+    80→    80→      ))}
+    81→    81→    </div>
+    82→    82→  );
+    83→    83→}
+    84→    84→
+    85→    85→function TableSkeleton() {
+    86→    86→  return (
+    87→    87→    <Card>
+    88→    88→      <CardHeader>
+    89→    89→        <Skeleton className="h-6 w-48" />
+    90→    90→        <Skeleton className="h-4 w-64" />
+    91→    91→      </CardHeader>
+    92→    92→      <CardContent>
+    93→    93→        <div className="space-y-4">
+    94→    94→          {[1, 2, 3, 4, 5].map((i) => (
+    95→    95→            <div key={i} className="flex items-center gap-4">
+    96→    96→              <Skeleton className="h-4 w-24 flex-shrink-0" />
+    97→    97→              <Skeleton className="h-4 w-40 flex-1" />
+    98→    98→              <Skeleton className="h-5 w-16 flex-shrink-0" />
+    99→    99→              <Skeleton className="h-5 w-12 flex-shrink-0" />
+   100→   100→              <Skeleton className="h-5 w-20 flex-shrink-0" />
+   101→   101→              <Skeleton className="h-8 w-8 flex-shrink-0" />
+   102→   102→            </div>
+   103→   103→          ))}
+   104→   104→        </div>
+   105→   105→      </CardContent>
+   106→   106→    </Card>
+   107→   107→  );
+   108→   108→}
+   109→   109→
+   110→   110→function EmptyState() {
+   111→   111→  return (
+   112→   112→    <Card className="border-dashed border-2">
+   113→   113→      <CardContent className="flex flex-col items-center justify-center py-16 px-6">
+   114→   114→        <motion.div
+   115→   115→          initial={{ scale: 0.8, opacity: 0 }}
+   116→   116→          animate={{ scale: 1, opacity: 1 }}
+   117→   117→          transition={{ duration: 0.5, ease: 'easeOut' }}
+   118→   118→          className="rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/30 p-6 mb-6 border border-emerald-100 dark:border-emerald-900/50"
+   119→   119→        >
+   120→   120→          <Sparkles className="h-12 w-12 text-emerald-500" />
+   121→   121→        </motion.div>
+   122→   122→        <h3 className="text-xl font-semibold mb-2">No Interview Sessions Yet</h3>
+   123→   123→        <p className="text-muted-foreground text-center max-w-md mb-8 leading-relaxed">
+   124→   124→          Start your first AI-powered mock interview to practice and improve your skills.
+   125→   125→          Get personalized questions based on real job descriptions.
+   126→   126→        </p>
+   127→   127→        <Button
+   128→   128→          size="lg"
+   129→   129→          onClick={() => useAppStore.getState().setView('new-interview')}
+   130→   130→          className="gap-2 bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/20"
+   131→   131→        >
+   132→   132→          <Plus className="h-5 w-5" />
+   133→   133→          Start Your First Interview
+   134→   134→        </Button>
+   135→   135→      </CardContent>
+   136→   136→    </Card>
+   137→   137→  );
+   138→   138→}
+   139→   139→
+   140→   140→// Custom tooltip for the chart
+   141→   141→function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number }>; label?: string }) {
+   142→   142→  if (active && payload && payload.length) {
+   143→   143→    return (
+   144→   144→      <div className="bg-popover border border-border rounded-lg shadow-lg px-3 py-2 text-sm">
+   145→   145→        <p className="text-muted-foreground text-xs mb-1">{label}</p>
+   146→   146→        <p className="font-semibold">
+   147→   147→          <span className="text-emerald-600">{payload[0].value.toFixed(1)}</span>
+   148→   148→          <span className="text-muted-foreground"> / 10</span>
+   149→   149→        </p>
+   150→   150→      </div>
+   151→   151→    );
+   152→   152→  }
+   153→   153→  return null;
+   154→   154→}
+   155→   155→
+   156→   156→export default function DashboardView() {
+   157→   157→  const { token, setView, setDetailSessionId, hasSeenOnboarding, setHasSeenOnboarding, resetInterview } = useAppStore();
+   158→   158→  const [sessions, setSessions] = useState<SessionSummary[]>([]);
+   159→   159→  const [isLoading, setIsLoading] = useState(true);
+   160→   160→  const [error, setError] = useState<string | null>(null);
+   161→   161→  const [difficultyFilter, setDifficultyFilter] = useState<string>('all');
+   162→   162→  const [sortBy, setSortBy] = useState<string>('newest');
+   163→   163→  const [showOnboarding, setShowOnboarding] = useState(false);
+   164→   164→
+   165→   165→  // Show onboarding for first-time users
+   166→   166→  useEffect(() => {
+   167→   167→    if (!hasSeenOnboarding && sessions.length === 0 && !isLoading) {
+   168→   168→      setShowOnboarding(true);
+   169→   169→    }
+   170→   170→  }, [hasSeenOnboarding, sessions.length, isLoading]);
+   171→   171→
+   172→   172→  useEffect(() => {
+   173→   173→    async function fetchSessions() {
+   174→   174→      if (!token) {
+   175→   175→        setIsLoading(false);
+   176→   176→        return;
+   177→   177→      }
+   178→   178→      try {
+   179→   179→        const res = await fetch('/api/interview/sessions', {
+   180→   180→          headers: { Authorization: `Bearer ${token}` },
+   181→   181→        });
+   182→   182→        if (!res.ok) throw new Error('Failed to fetch sessions');
+   183→   183→        const data = await res.json();
+   184→   184→        setSessions(data.sessions ?? []);
+   185→   185→      } catch (err) {
+   186→   186→        setError(err instanceof Error ? err.message : 'Something went wrong');
+   187→   187→      } finally {
+   188→   188→        setIsLoading(false);
+   189→   189→      }
+   190→   190→    }
+   191→   191→    fetchSessions();
+   192→   192→  }, [token]);
+   193→   193→
+   194→   194→  // Filtered and sorted sessions
+   195→   195→  const filteredSessions = useMemo(() => {
+   196→   196→    let result = [...sessions];
+   197→   197→    if (difficultyFilter !== 'all') {
+   198→   198→      result = result.filter((s) => s.difficulty === difficultyFilter);
+   199→   199→    }
+   200→   200→    if (sortBy === 'newest') {
+   201→   201→      result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+   202→   202→    } else if (sortBy === 'oldest') {
+   203→   203→      result.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+   204→   204→    } else if (sortBy === 'score-high') {
+   205→   205→      result.sort((a, b) => (b.averageScore ?? 0) - (a.averageScore ?? 0));
+   206→   206→    } else if (sortBy === 'score-low') {
+   207→   207→      result.sort((a, b) => (a.averageScore ?? 0) - (b.averageScore ?? 0));
+   208→   208→    }
+   209→   209→    return result;
+   210→   210→  }, [sessions, difficultyFilter, sortBy]);
+   211→   211→
+   212→   212→  const totalInterviews = sessions.length;
+   213→   213→  const scoredSessions = sessions.filter((s) => s.averageScore !== null);
+   214→   214→  const averageScore =
+   215→   215→    scoredSessions.length > 0
+   216→   216→      ? (
+   217→   217→          scoredSessions.reduce((sum, s) => sum + (s.averageScore ?? 0), 0) /
+   218→   218→          scoredSessions.length
+   219→   219→        ).toFixed(1)
+   220→   220→      : '--';
+   221→   221→  const bestScore =
+   222→   222→    scoredSessions.length > 0
+   223→   223→      ? Math.max(...scoredSessions.map((s) => s.averageScore ?? 0)).toFixed(1)
+   224→   224→      : '--';
+   225→   225→
+   226→   226→  // Score trend data
+   227→   227→  const scoreTrendData = useMemo(() => {
+   228→   228→    const completed = sessions
+   229→   229→      .filter((s) => s.averageScore !== null)
+   230→   230→      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+   231→   231→    return completed.map((s, i) => ({
+   232→   232→      name: `Session ${i + 1}`,
+   233→   233→      date: format(new Date(s.createdAt), 'MMM d'),
+   234→   234→      score: s.averageScore!,
+   235→   235→      difficulty: s.difficulty,
+   236→   236→    }));
+   237→   237→  }, [sessions]);
+   238→   238→
+   239→   239→  // Score change indicator
+   240→   240→  const scoreChange = useMemo(() => {
+   241→   241→    if (scoreTrendData.length < 2) return null;
+   242→   242→    const last = scoreTrendData[scoreTrendData.length - 1].score;
+   243→   243→    const prev = scoreTrendData[scoreTrendData.length - 2].score;
+   244→   244→    const diff = last - prev;
+   245→   245→    return diff;
+   246→   246→  }, [scoreTrendData]);
+   247→   247→
+   248→   248→  const statusColor = (status: string) => {
+   249→   249→    switch (status) {
+   250→   250→      case 'completed':
+   251→   251→        return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+   252→   252→      case 'in-progress':
+   253→   253→        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
+   254→   254→      default:
+   255→   255→        return 'bg-muted text-muted-foreground';
+   256→   256→    }
+   257→   257→  };
+   258→   258→
+   259→   259→  const formatStatus = (status: string) => {
+   260→   260→    switch (status) {
+   261→   261→      case 'completed':
+   262→   262→        return 'Completed';
+   263→   263→      case 'in-progress':
+   264→   264→        return 'In Progress';
+   265→   265→      default:
+   266→   266→        return status;
+   267→   267→    }
+   268→   268→  };
+   269→   269→
+   270→   270→  const getDifficultyColor = (difficulty: string) => {
+   271→   271→    switch (difficulty) {
+   272→   272→      case 'Junior':
+   273→   273→        return 'bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800';
+   274→   274→      case 'Mid':
+   275→   275→        return 'bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:border-violet-800';
+   276→   276→      case 'Senior':
+   277→   277→        return 'bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800';
+   278→   278→      default:
+   279→   279→        return '';
+   280→   280→    }
+   281→   281→  };
+   282→   282→
+   283→   283→  const handleRowClick = (id: string) => {
+   284→   284→    setDetailSessionId(id);
+   285→   285→    setView('session-detail');
+   286→   286→  };
+   287→   287→
+   288→   288→  const handleDelete = async (id: string, e?: React.MouseEvent) => {
+   289→   289→    if (e) e.stopPropagation();
+   290→   290→    const confirmed = window.confirm('Are you sure you want to delete this session? This cannot be undone.');
+   291→   291→    if (!confirmed) return;
+   292→   292→    try {
+   293→   293→      const res = await fetch(`/api/interview/sessions/${id}`, {
+   294→   294→        method: 'DELETE',
+   295→   295→        headers: { Authorization: `Bearer ${token}` },
+   296→   296→      });
+   297→   297→      if (!res.ok) throw new Error('Failed to delete');
+   298→   298→      setSessions((prev) => prev.filter((s) => s.id !== id));
+   299→   299→      toast.success('Session deleted');
+   300→   300→    } catch {
+   301→   301→      toast.error('Failed to delete session');
+   302→   302→    }
+   303→   303→  };
+   304→   304→
+   305→   305→  const clearFilters = () => {
+   306→   306→    setDifficultyFilter('all');
+   307→   307→    setSortBy('newest');
+   308→   308→  };
+   309→   309→
+   310→   310→  const hasActiveFilters = difficultyFilter !== 'all' || sortBy !== 'newest';
+   311→   311→
+   312→   312→  // Calculate practice streak
+   313→   313→  const streak = useMemo(() => {
+   314→   314→    const completedSessions = sessions
+   315→   315→      .filter((s) => s.status === 'completed')
+   316→   316→      .map((s) => new Date(s.createdAt).toDateString())
+   317→   317→      .filter((v, i, a) => a.indexOf(v) === i) // unique days
+   318→   318→      .sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+   319→   319→
+   320→   320→    if (completedSessions.length === 0) return 0;
+   321→   321→
+   322→   322→    let count = 0;
+   323→   323→    const today = new Date();
+   324→   324→
+   325→   325→    // Check if today or yesterday has a session
+   326→   326→    const mostRecent = new Date(completedSessions[0]);
+   327→   327→    const dayDiff = differenceInCalendarDays(today, mostRecent);
+   328→   328→
+   329→   329→    if (dayDiff > 1) return 0; // Streak broken
+   330→   330→
+   331→   331→    count = 1;
+   332→   332→    for (let i = 1; i < completedSessions.length; i++) {
+   333→   333→      const prev = new Date(completedSessions[i - 1]);
+   334→   334→      const curr = new Date(completedSessions[i]);
+   335→   335→      if (differenceInCalendarDays(prev, curr) === 1) {
+   336→   336→        count++;
+   337→   337→      } else {
+   338→   338→        break;
+   339→   339→      }
+   340→   340→    }
+   341→   341→
+   342→   342→    return count;
+   343→   343→  }, [sessions]);
+   344→   344→
+   345→   345→  const handleStartFromOnboarding = () => {
+   346→   346→    setHasSeenOnboarding();
+   347→   347→    setShowOnboarding(false);
+   348→   348→    resetInterview();
+   349→   349→    setView('new-interview');
+   350→   350→  };
+   351→   351→
+   352→   352→  const handleCloseOnboarding = () => {
+   353→   353→    setHasSeenOnboarding();
+   354→   354→    setShowOnboarding(false);
+   355→   355→  };
+   356→   356→
+   357→   357→  if (isLoading) {
+   358→   358→    return (
+   359→   359→      <div className="space-y-6">
+   360→   360→        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+   361→   361→          <div>
+   362→   362→            <Skeleton className="h-8 w-48 mb-2" />
+   363→   363→            <Skeleton className="h-4 w-64" />
+   364→   364→          </div>
+   365→   365→          <Skeleton className="h-11 w-48" />
+   366→   366→        </div>
+   367→   367→        <StatsSkeleton />
+   368→   368→        <TableSkeleton />
+   369→   369→      </div>
+   370→   370→    );
+   371→   371→  }
+   372→   372→
+   373→   373→  return (
+   374→   374→    <>
+   375→   375→    <div className="space-y-6">
+   376→   376→      {/* Header */}
+   377→   377→      <motion.div
+   378→   378→        initial={{ opacity: 0, y: -10 }}
+   379→   379→        animate={{ opacity: 1, y: 0 }}
+   380→   380→        transition={{ duration: 0.4 }}
+   381→   381→        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+   382→   382→      >
+   383→   383→        <div>
+   384→   384→          <div className="flex items-center gap-3">
+   385→   385→            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+   386→   386→              Dashboard
+   387→   387→            </h1>
+   388→   388→            {streak > 0 && (
+   389→   389→              <motion.div
+   390→   390→                initial={{ scale: 0 }}
+   391→   391→                animate={{ scale: 1 }}
+   392→   392→                transition={{ type: 'spring', stiffness: 300 }}
+   393→   393→                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-3 py-1 text-xs font-bold text-white shadow-lg shadow-orange-500/25"
+   394→   394→              >
+   395→   395→                <Flame className="h-3.5 w-3.5" />
+   396→   396→                {streak} day streak!
+   397→   397→              </motion.div>
+   398→   398→            )}
+   399→   399→          </div>
+   400→   400→          <p className="text-muted-foreground mt-1">
+   401→   401→            Track your interview progress and performance
+   402→   402→          </p>
+   403→   403→        </div>
+   404→   404→        <Button
+   405→   405→          size="lg"
+   406→   406→          onClick={() => setView('new-interview')}
+   407→   407→          className="gap-2 self-start bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/20"
+   408→   408→        >
+   409→   409→          <Plus className="h-5 w-5" />
+   410→   410→          Start New Interview
+   411→   411→        </Button>
+   412→   412→      </motion.div>
+   413→   413→
+   414→   414→      {/* Error State */}
+   415→   415→      {error && (
+   416→   416→        <Card className="border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30">
+   417→   417→          <CardContent className="pt-6">
+   418→   418→            <p className="text-red-700 dark:text-red-300">{error}</p>
+   419→   419→          </CardContent>
+   420→   420→        </Card>
+   421→   421→      )}
+   422→   422→
+   423→   423→      {/* Stats Cards */}
+   424→   424→      <motion.div
+   425→   425→        initial={{ opacity: 0, y: 10 }}
+   426→   426→        animate={{ opacity: 1, y: 0 }}
+   427→   427→        transition={{ duration: 0.4, delay: 0.1 }}
+   428→   428→        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+   429→   429→      >
+   430→   430→        <Card className="border-l-4 border-l-emerald-500 overflow-hidden hover:shadow-md transition-shadow">
+   431→   431→          <CardHeader className="flex flex-row items-center justify-between pb-2">
+   432→   432→            <CardDescription className="text-sm font-medium text-muted-foreground">
+   433→   433→              Total Interviews
+   434→   434→            </CardDescription>
+   435→   435→            <div className="h-9 w-9 rounded-full bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center">
+   436→   436→              <FileText className="h-4.5 w-4.5 text-emerald-600" />
+   437→   437→            </div>
+   438→   438→          </CardHeader>
+   439→   439→          <CardContent>
+   440→   440→            <div className="text-3xl font-bold tracking-tight">{totalInterviews}</div>
+   441→   441→            <p className="text-xs text-muted-foreground mt-1">sessions completed</p>
+   442→   442→          </CardContent>
+   443→   443→        </Card>
+   444→   444→
+   445→   445→        <Card className="border-l-4 border-l-violet-500 overflow-hidden hover:shadow-md transition-shadow">
+   446→   446→          <CardHeader className="flex flex-row items-center justify-between pb-2">
+   447→   447→            <CardDescription className="text-sm font-medium text-muted-foreground">
+   448→   448→              Average Score
+   449→   449→            </CardDescription>
+   450→   450→            <div className="h-9 w-9 rounded-full bg-violet-50 dark:bg-violet-950/50 flex items-center justify-center">
+   451→   451→              <BarChart3 className="h-4.5 w-4.5 text-violet-600" />
+   452→   452→            </div>
+   453→   453→          </CardHeader>
+   454→   454→          <CardContent>
+   455→   455→            <div className="flex items-baseline gap-1.5">
+   456→   456→              <span className="text-3xl font-bold tracking-tight">{averageScore}</span>
+   457→   457→              <span className="text-sm text-muted-foreground">/ 10</span>
+   458→   458→              {scoreChange !== null && scoreChange !== 0 && (
+   459→   459→                <span className={`text-xs font-medium ml-2 flex items-center gap-0.5 ${scoreChange > 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+   460→   460→                  <TrendingUp className={`h-3.5 w-3.5 ${scoreChange < 0 ? 'rotate-180' : ''}`} />
+   461→   461→                  {scoreChange > 0 ? '+' : ''}{scoreChange.toFixed(1)}
+   462→   462→                </span>
+   463→   463→              )}
+   464→   464→            </div>
+   465→   465→            <p className="text-xs text-muted-foreground mt-1">across all sessions</p>
+   466→   466→          </CardContent>
+   467→   467→        </Card>
+   468→   468→
+   469→   469→        <Card className="border-l-4 border-l-amber-500 overflow-hidden hover:shadow-md transition-shadow">
+   470→   470→          <CardHeader className="flex flex-row items-center justify-between pb-2">
+   471→   471→            <CardDescription className="text-sm font-medium text-muted-foreground">
+   472→   472→              Best Score
+   473→   473→            </CardDescription>
+   474→   474→            <div className="h-9 w-9 rounded-full bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center">
+   475→   475→              <Trophy className="h-4.5 w-4.5 text-amber-600" />
+   476→   476→            </div>
+   477→   477→          </CardHeader>
+   478→   478→          <CardContent>
+   479→   479→            <div className="flex items-baseline gap-1.5">
+   480→   480→              <span className="text-3xl font-bold tracking-tight">{bestScore}</span>
+   481→   481→              <span className="text-sm text-muted-foreground">/ 10</span>
+   482→   482→            </div>
+   483→   483→            <p className="text-xs text-muted-foreground mt-1">personal best</p>
+   484→   484→          </CardContent>
+   485→   485→        </Card>
+   486→   486→
+   487→   487→        <Card className={`border-l-4 overflow-hidden hover:shadow-md transition-shadow ${streak > 0 ? 'border-l-orange-500' : 'border-l-muted-foreground/30'}`}>
+   488→   488→          <CardHeader className="flex flex-row items-center justify-between pb-2">
+   489→   489→            <CardDescription className="text-sm font-medium text-muted-foreground">
+   490→   490→              Practice Streak
+   491→   491→            </CardDescription>
+   492→   492→            <div className={`h-9 w-9 rounded-full flex items-center justify-center ${streak > 0 ? 'bg-orange-50 dark:bg-orange-950/50' : 'bg-muted'}`}>
+   493→   493→              <Flame className={`h-4.5 w-4.5 ${streak > 0 ? 'text-orange-500' : 'text-muted-foreground'}`} />
+   494→   494→            </div>
+   495→   495→          </CardHeader>
+   496→   496→          <CardContent>
+   497→   497→            <div className="flex items-baseline gap-1.5">
+   498→   498→              <span className="text-3xl font-bold tracking-tight">{streak}</span>
+   499→   499→              <span className="text-sm text-muted-foreground">days</span>
+   500→   500→            </div>
+   501→   501→            <p className="text-xs text-muted-foreground mt-1">
+   502→   502→              {streak > 0 ? '🔥 keep it going!' : 'Start practicing today'}
+   503→   503→            </p>
+   504→   504→          </CardContent>
+   505→   505→        </Card>
+   506→   506→      </motion.div>
+   507→   507→
+   508→   508→      {/* Score Trend Chart */}
+   509→   509→      {scoreTrendData.length >= 2 && (
+   510→   510→        <motion.div
+   511→   511→          initial={{ opacity: 0, y: 10 }}
+   512→   512→          animate={{ opacity: 1, y: 0 }}
+   513→   513→          transition={{ duration: 0.4, delay: 0.2 }}
+   514→   514→        >
+   515→   515→          <Card>
+   516→   516→            <CardHeader className="pb-2">
+   517→   517→              <CardTitle className="flex items-center gap-2 text-lg">
+   518→   518→                <TrendingUp className="h-5 w-5 text-emerald-500" />
+   519→   519→                Score Progression
+   520→   520→              </CardTitle>
+   521→   521→              <CardDescription>
+   522→   522→                Track your improvement over time
+   523→   523→              </CardDescription>
+   524→   524→            </CardHeader>
+   525→   525→            <CardContent>
+   526→   526→              <div className="w-full h-[220px] sm:h-[260px]">
+   527→   527→                <ResponsiveContainer width="100%" height="100%">
+   528→   528→                  <AreaChart data={scoreTrendData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
+   529→   529→                    <defs>
+   530→   530→                      <linearGradient id="scoreGradient" x1="0" y1="0" x2="0" y2="1">
+   531→   531→                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+   532→   532→                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+   533→   533→                      </linearGradient>
+   534→   534→                    </defs>
+   535→   535→                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
+   536→   536→                    <XAxis
+   537→   537→                      dataKey="date"
+   538→   538→                      tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }}
+   539→   539→                      axisLine={{ stroke: 'hsl(var(--border))' }}
+   540→   540→                      tickLine={false}
+   541→   541→                    />
+   542→   542→                    <YAxis
+   543→   543→                      domain={[0, 10]}
+   544→   544→                      tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }}
+   545→   545→                      axisLine={{ stroke: 'hsl(var(--border))' }}
+   546→   546→                      tickLine={false}
+   547→   547→                      tickCount={6}
+   548→   548→                    />
+   549→   549→                    <Tooltip content={<CustomTooltip />} />
+   550→   550→                    <Area
+   551→   551→                      type="monotone"
+   552→   552→                      dataKey="score"
+   553→   553→                      stroke="#10b981"
+   554→   554→                      strokeWidth={2.5}
+   555→   555→                      fill="url(#scoreGradient)"
+   556→   556→                      dot={{ r: 4, fill: '#10b981', strokeWidth: 2, stroke: '#fff' }}
+   557→   557→                      activeDot={{ r: 6, fill: '#10b981', strokeWidth: 2, stroke: '#fff' }}
+   558→   558→                    />
+   559→   559→                  </AreaChart>
+   560→   560→                </ResponsiveContainer>
+   561→   561→              </div>
+   562→   562→            </CardContent>
+   563→   563→          </Card>
+   564→   564→        </motion.div>
+   565→   565→      )}
+   566→   566→
+   567→   567→      {/* Sessions Table */}
+   568→   568→      {sessions.length === 0 && !error ? (
+   569→   569→        <EmptyState />
+   570→   570→      ) : (
+   571→   571→        <motion.div
+   572→   572→          initial={{ opacity: 0, y: 10 }}
+   573→   573→          animate={{ opacity: 1, y: 0 }}
+   574→   574→          transition={{ duration: 0.4, delay: 0.3 }}
+   575→   575→        >
+   576→   576→          <Card>
+   577→   577→            <CardHeader>
+   578→   578→              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+   579→   579→                <div>
+   580→   580→                  <CardTitle className="text-lg">Past Interview Sessions</CardTitle>
+   581→   581→                  <CardDescription>
+   582→   582→                    Click any session to view detailed results
+   583→   583→                  </CardDescription>
+   584→   584→                </div>
+   585→   585→                {/* Filters */}
+   586→   586→                <div className="flex items-center gap-2 flex-wrap">
+   587→   587→                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+   588→   588→                    <Filter className="h-3.5 w-3.5" />
+   589→   589→                    <span className="hidden sm:inline">Filter:</span>
+   590→   590→                  </div>
+   591→   591→                  <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
+   592→   592→                    <SelectTrigger className="w-[120px] h-8 text-xs">
+   593→   593→                      <SelectValue placeholder="Difficulty" />
+   594→   594→                    </SelectTrigger>
+   595→   595→                    <SelectContent>
+   596→   596→                      <SelectItem value="all">All Levels</SelectItem>
+   597→   597→                      <SelectItem value="Junior">Junior</SelectItem>
+   598→   598→                      <SelectItem value="Mid">Mid-Level</SelectItem>
+   599→   599→                      <SelectItem value="Senior">Senior</SelectItem>
+   600→   600→                    </SelectContent>
+   601→   601→                  </Select>
+   602→   602→                  <Select value={sortBy} onValueChange={setSortBy}>
+   603→   603→                    <SelectTrigger className="w-[130px] h-8 text-xs">
+   604→   604→                      <SelectValue placeholder="Sort by" />
+   605→   605→                    </SelectTrigger>
+   606→   606→                    <SelectContent>
+   607→   607→                      <SelectItem value="newest">Newest First</SelectItem>
+   608→   608→                      <SelectItem value="oldest">Oldest First</SelectItem>
+   609→   609→                      <SelectItem value="score-high">Score: High→Low</SelectItem>
+   610→   610→                      <SelectItem value="score-low">Score: Low→High</SelectItem>
+   611→   611→                    </SelectContent>
+   612→   612→                  </Select>
+   613→   613→                  {hasActiveFilters && (
+   614→   614→                    <Button
+   615→   615→                      variant="ghost"
+   616→   616→                      size="sm"
+   617→   617→                      onClick={clearFilters}
+   618→   618→                      className="h-8 gap-1 text-xs text-muted-foreground hover:text-foreground"
+   619→   619→                    >
+   620→   620→                      <X className="h-3 w-3" />
+   621→   621→                      Clear
+   622→   622→                    </Button>
+   623→   623→                  )}
+   624→   624→                </div>
+   625→   625→              </div>
+   626→   626→            </CardHeader>
+   627→   627→            <CardContent>
+   628→   628→              {/* Filter active indicator */}
+   629→   629→              {hasActiveFilters && (
+   630→   630→                <div className="mb-3 text-xs text-muted-foreground">
+   631→   631→                  Showing {filteredSessions.length} of {sessions.length} sessions
+   632→   632→                </div>
+   633→   633→              )}
+   634→   634→
+   635→   635→              {filteredSessions.length === 0 ? (
+   636→   636→                <div className="py-12 text-center">
+   637→   637→                  <Filter className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
+   638→   638→                  <p className="text-sm text-muted-foreground">No sessions match your filters</p>
+   639→   639→                  <Button variant="ghost" size="sm" onClick={clearFilters} className="mt-2 text-xs">
+   640→   640→                    Clear all filters
+   641→   641→                  </Button>
+   642→   642→                </div>
+   643→   643→              ) : (
+   644→   644→                <>
+   645→   645→                  {/* Desktop Table */}
+   646→   646→                  <div className="hidden md:block">
+   647→   647→                    <div className="rounded-lg border overflow-hidden">
+   648→   648→                      <table className="w-full text-sm">
+   649→   649→                        <thead>
+   650→   650→                          <tr className="border-b bg-muted/50">
+   651→   651→                            <th className="text-left p-3 font-medium text-muted-foreground">
+   652→   652→                              Date
+   653→   653→                            </th>
+   654→   654→                            <th className="text-left p-3 font-medium text-muted-foreground">
+   655→   655→                              Job Title
+   656→   656→                            </th>
+   657→   657→                            <th className="text-left p-3 font-medium text-muted-foreground">
+   658→   658→                              Difficulty
+   659→   659→                            </th>
+   660→   660→                            <th className="text-left p-3 font-medium text-muted-foreground">
+   661→   661→                              Score
+   662→   662→                            </th>
+   663→   663→                            <th className="text-left p-3 font-medium text-muted-foreground">
+   664→   664→                              Status
+   665→   665→                            </th>
+   666→   666→                            <th className="text-right p-3 font-medium text-muted-foreground">
+   667→   667→                              Actions
+   668→   668→                            </th>
+   669→   669→                          </tr>
+   670→   670→                        </thead>
+   671→   671→                        <tbody>
+   672→   672→                          {filteredSessions.map((session) => (
+   673→   673→                            <tr
+   674→   674→                              key={session.id}
+   675→   675→                              className="border-b last:border-0 hover:bg-muted/30 transition-colors cursor-pointer group"
+   676→   676→                              onClick={() => handleRowClick(session.id)}
+   677→   677→                            >
+   678→   678→                              <td className="p-3 align-middle">
+   679→   679→                                <div className="flex items-center gap-2 text-muted-foreground">
+   680→   680→                                  <Calendar className="h-4 w-4 flex-shrink-0" />
+   681→   681→                                  {format(new Date(session.createdAt), 'MMM d, yyyy')}
+   682→   682→                                </div>
+   683→   683→                              </td>
+   684→   684→                              <td className="p-3 align-middle font-medium max-w-[200px]">
+   685→   685→                                <span className="block truncate">
+   686→   686→                                  {truncateText(session.jobDescription, 60)}
+   687→   687→                                </span>
+   688→   688→                              </td>
+   689→   689→                              <td className="p-3 align-middle">
+   690→   690→                                <Badge variant="outline" className={getDifficultyColor(session.difficulty)}>{session.difficulty}</Badge>
+   691→   691→                              </td>
+   692→   692→                              <td className="p-3 align-middle">
+   693→   693→                                {session.averageScore !== null ? (
+   694→   694→                                  <Badge className={getScoreColor(session.averageScore)}>
+   695→   695→                                    {session.averageScore.toFixed(1)}
+   696→   696→                                  </Badge>
+   697→   697→                                ) : (
+   698→   698→                                  <span className="text-muted-foreground text-xs">--</span>
+   699→   699→                                )}
+   700→   700→                              </td>
+   701→   701→                              <td className="p-3 align-middle">
+   702→   702→                                <Badge
+   703→   703→                                  variant="outline"
+   704→   704→                                  className={statusColor(session.status)}
+   705→   705→                                >
+   706→   706→                                  {formatStatus(session.status)}
+   707→   707→                                </Badge>
+   708→   708→                              </td>
+   709→   709→                              <td className="p-3 align-middle text-right">
+   710→   710→                                <div className="flex items-center justify-end gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
+   711→   711→                                  <Button
+   712→   712→                                    variant="ghost"
+   713→   713→                                    size="icon"
+   714→   714→                                    className="h-8 w-8 text-muted-foreground hover:text-red-600"
+   715→   715→                                    onClick={(e) => handleDelete(session.id, e)}
+   716→   716→                                    title="Delete session"
+   717→   717→                                  >
+   718→   718→                                    <Trash2 className="h-4 w-4" />
+   719→   719→                                  </Button>
+   720→   720→                                  <Button
+   721→   721→                                    variant="ghost"
+   722→   722→                                    size="sm"
+   723→   723→                                    className="gap-1"
+   724→   724→                                    onClick={(e) => {
+   725→   725→                                      e.stopPropagation();
+   726→   726→                                      handleRowClick(session.id);
+   727→   727→                                    }}
+   728→   728→                                  >
+   729→   729→                                    View
+   730→   730→                                    <ChevronRight className="h-4 w-4" />
+   731→   731→                                  </Button>
+   732→   732→                                </div>
+   733→   733→                              </td>
+   734→   734→                            </tr>
+   735→   735→                          ))}
+   736→   736→                        </tbody>
+   737→   737→                      </table>
+   738→   738→                    </div>
+   739→   739→                  </div>
+   740→   740→
+   741→   741→                  {/* Mobile Cards */}
+   742→   742→                  <div className="md:hidden space-y-3 max-h-96 overflow-y-auto">
+   743→   743→                    {filteredSessions.map((session) => (
+   744→   744→                      <div
+   745→   745→                        key={session.id}
+   746→   746→                        className="border rounded-lg p-4 hover:bg-muted/30 transition-colors cursor-pointer active:bg-muted/50"
+   747→   747→                        onClick={() => handleRowClick(session.id)}
+   748→   748→                      >
+   749→   749→                        <div className="flex items-start justify-between gap-2 mb-2">
+   750→   750→                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+   751→   751→                            <Clock className="h-3.5 w-3.5" />
+   752→   752→                            {format(new Date(session.createdAt), 'MMM d, yyyy')}
+   753→   753→                          </div>
+   754→   754→                          <div className="flex items-center gap-2">
+   755→   755→                            <Badge
+   756→   756→                              variant="outline"
+   757→   757→                              className={`text-xs ${statusColor(session.status)}`}
+   758→   758→                            >
+   759→   759→                              {formatStatus(session.status)}
+   760→   760→                            </Badge>
+   761→   761→                          </div>
+   762→   762→                        </div>
+   763→   763→                        <p className="text-sm font-medium mb-2 line-clamp-2">
+   764→   764→                          {truncateText(session.jobDescription, 80)}
+   765→   765→                        </p>
+   766→   766→                        <div className="flex items-center justify-between">
+   767→   767→                          <div className="flex items-center gap-2">
+   768→   768→                            <Badge variant="outline" className={`text-xs ${getDifficultyColor(session.difficulty)}`}>
+   769→   769→                              {session.difficulty}
+   770→   770→                            </Badge>
+   771→   771→                            {session.averageScore !== null ? (
+   772→   772→                              <Badge
+   773→   773→                                className={`text-xs ${getScoreColor(session.averageScore)}`}
+   774→   774→                              >
+   775→   775→                                <Award className="h-3 w-3 mr-1" />
+   776→   776→                                {session.averageScore.toFixed(1)}
+   777→   777→                              </Badge>
+   778→   778→                            ) : null}
+   779→   779→                          </div>
+   780→   780→                          <div className="flex items-center gap-1">
+   781→   781→                            <button
+   782→   782→                              onClick={(e) => handleDelete(session.id, e)}
+   783→   783→                              className="p-1.5 rounded-md text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors"
+   784→   784→                              title="Delete"
+   785→   785→                            >
+   786→   786→                              <Trash2 className="h-3.5 w-3.5" />
+   787→   787→                            </button>
+   788→   788→                            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+   789→   789→                          </div>
+   790→   790→                        </div>
+   791→   791→                      </div>
+   792→   792→                    ))}
+   793→   793→                  </div>
+   794→   794→                </>
+   795→   795→              )}
+   796→   796→            </CardContent>
+   797→   797→          </Card>
+   798→   798→        </motion.div>
+   799→   799→      )}
+   800→   800→    </div>
+   801→   801→
+   802→   802→      {/* Onboarding Modal */}
+   803→   803→      <OnboardingModal
+   804→   804→        open={showOnboarding}
+   805→   805→        onClose={handleCloseOnboarding}
+   806→   806→        onStartInterview={handleStartFromOnboarding}
+   807→   807→      />
+   808→   808→    </>
+   809→   809→  );
+   810→   810→}

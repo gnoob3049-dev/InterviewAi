@@ -37,10 +37,10 @@ import {
 function ScoreBadge({ score }: { score: number }) {
   const colorClass =
     score >= 8
-      ? 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-800'
+      ? 'bg-teal-100 text-teal-800 border-teal-200 dark:bg-teal-900/40 dark:text-teal-300 dark:border-teal-800'
       : score >= 5
         ? 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800'
-        : 'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-800';
+        : 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-800';
 
   const label =
     score >= 8
@@ -54,7 +54,7 @@ function ScoreBadge({ score }: { score: number }) {
       <Badge className={`text-lg px-3 py-1 font-bold ${colorClass}`}>
         {score}/10
       </Badge>
-      <span className={`text-sm font-medium ${score >= 8 ? 'text-emerald-600 dark:text-emerald-400' : score >= 5 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>
+      <span className={`text-sm font-medium ${score >= 8 ? 'text-teal-600 dark:text-teal-400' : score >= 5 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}`}>
         {label}
       </span>
     </div>
@@ -116,31 +116,45 @@ function Step1() {
     }
   };
 
-  const difficulties = [
-    {
-      value: 'Junior',
+  const difficultyStyles: Record<string, { icon: string; label: string; description: string; iconBg: string; iconText: string; iconBorder: string; selectedBorder: string; selectedRing: string }> = {
+    Junior: {
+      icon: '🌱',
       label: 'Junior',
       description: 'Entry-level positions, fundamentals',
-      icon: '🌱',
+      iconBg: 'bg-sky-50',
+      iconText: 'text-sky-600',
+      iconBorder: 'border-sky-200',
+      selectedBorder: 'border-sky-400',
+      selectedRing: 'ring-2 ring-sky-400/20',
     },
-    {
-      value: 'Mid',
+    Mid: {
+      icon: '🔧',
       label: 'Mid-Level',
       description: '2-5 years experience, practical skills',
-      icon: '🔧',
+      iconBg: 'bg-violet-50',
+      iconText: 'text-violet-600',
+      iconBorder: 'border-violet-200',
+      selectedBorder: 'border-violet-400',
+      selectedRing: 'ring-2 ring-violet-400/20',
     },
-    {
-      value: 'Senior',
+    Senior: {
+      icon: '🏆',
       label: 'Senior',
       description: '5+ years, architecture & leadership',
-      icon: '🏆',
+      iconBg: 'bg-orange-50',
+      iconText: 'text-orange-600',
+      iconBorder: 'border-orange-200',
+      selectedBorder: 'border-orange-400',
+      selectedRing: 'ring-2 ring-orange-400/20',
     },
-  ];
+  };
+
+  const difficulties = ['Junior', 'Mid', 'Senior'];
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary mb-2">
+        <div className="inline-flex items-center gap-2 rounded-full bg-rose-50 dark:bg-rose-950/30 px-4 py-1.5 text-sm font-medium text-rose-600 dark:text-rose-400 mb-2">
           <Sparkles className="h-4 w-4" />
           Step 1 of 3
         </div>
@@ -165,7 +179,7 @@ function Step1() {
             placeholder="Paste the job description here... e.g., 'We are looking for a Senior Frontend Developer with experience in React, TypeScript, and modern web technologies...'"
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
-            className="min-h-[200px] resize-y text-sm leading-relaxed"
+            className="min-h-[200px] resize-y text-sm leading-relaxed focus:ring-rose-500/20 focus:border-rose-500"
             disabled={interview.isLoading}
           />
           <p className="text-xs text-muted-foreground text-right">
@@ -188,37 +202,41 @@ function Step1() {
             className="grid grid-cols-1 sm:grid-cols-3 gap-3"
             disabled={interview.isLoading}
           >
-            {difficulties.map((d) => (
-              <Label
-                key={d.value}
-                htmlFor={`diff-${d.value}`}
-                className={`flex flex-col items-center gap-2 rounded-lg border-2 p-4 cursor-pointer transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 relative ${
-                  difficulty === d.value
-                    ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/20'
-                    : 'border-border hover:border-primary/40'
-                }`}
-              >
-                <RadioGroupItem
-                  value={d.value}
-                  id={`diff-${d.value}`}
-                  className="sr-only"
-                />
-                <span className="text-2xl">{d.icon}</span>
-                <span className="font-semibold text-sm">{d.label}</span>
-                {difficulty === d.value && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground"
-                  >
-                    <CheckCircle className="h-3 w-3" />
-                  </motion.span>
-                )}
-                <span className="text-xs text-muted-foreground text-center">
-                  {d.description}
-                </span>
-              </Label>
-            ))}
+            {difficulties.map((d) => {
+              const style = difficultyStyles[d];
+              const isSelected = difficulty === d;
+              return (
+                <Label
+                  key={d}
+                  htmlFor={`diff-${d}`}
+                  className={`flex flex-col items-center gap-2 rounded-lg border-2 p-4 cursor-pointer transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 relative ${
+                    isSelected
+                      ? `${style.selectedBorder} ${style.selectedRing} ${style.iconBg} shadow-sm`
+                      : `${style.iconBorder} hover:${style.selectedBorder}/40`
+                  }`}
+                >
+                  <RadioGroupItem
+                    value={d}
+                    id={`diff-${d}`}
+                    className="sr-only"
+                  />
+                  <span className={`text-2xl p-1.5 rounded-lg ${style.iconBg} ${style.iconText}`}>{style.icon}</span>
+                  <span className={`font-semibold text-sm ${isSelected ? style.iconText : ''}`}>{style.label}</span>
+                  {isSelected && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-orange-400 text-white"
+                    >
+                      <CheckCircle className="h-3 w-3" />
+                    </motion.span>
+                  )}
+                  <span className="text-xs text-muted-foreground text-center">
+                    {style.description}
+                  </span>
+                </Label>
+              );
+            })}
           </RadioGroup>
         </CardContent>
       </Card>
@@ -235,7 +253,7 @@ function Step1() {
           size="lg"
           onClick={handleGenerate}
           disabled={interview.isLoading || !jobDescription.trim()}
-          className="gap-2 min-w-[220px] bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 shadow-lg shadow-emerald-600/20 transition-all duration-300"
+          className="gap-2 min-w-[220px] bg-gradient-to-r from-rose-500 to-orange-400 hover:from-rose-400 hover:to-orange-300 shadow-xl shadow-rose-500/25 transition-all duration-300"
         >
           {interview.isLoading ? (
             <>
@@ -261,7 +279,7 @@ function Step1() {
             {[0, 1, 2].map((i) => (
               <motion.div
                 key={i}
-                className="h-2 w-2 rounded-full bg-primary"
+                className="h-2 w-2 rounded-full bg-rose-500"
                 animate={{ scale: [1, 1.4, 1] }}
                 transition={{
                   duration: 0.8,
@@ -440,21 +458,24 @@ function Step2() {
       {/* Progress Header */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
+          <div className="inline-flex items-center gap-2 rounded-full bg-rose-50 dark:bg-rose-950/30 px-4 py-1.5 text-sm font-medium text-rose-600 dark:text-rose-400">
             <Sparkles className="h-4 w-4" />
             Step 2 of 3
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              <span className="font-mono text-sm tabular-nums">{formatTime(elapsed)}</span>
+              <Clock className="h-4 w-4 text-rose-500" />
+              <span className="font-mono text-sm tabular-nums text-rose-500">{formatTime(elapsed)}</span>
             </div>
             <span className="text-sm text-muted-foreground font-medium">
               {answers.length + (currentFeedback ? 0 : 1)} of {questions.length} answered
             </span>
           </div>
         </div>
-        <Progress value={progressValue} className="h-2" />
+        <Progress
+          value={progressValue}
+          className="h-2 [&>div]:bg-gradient-to-r [&>div]:from-rose-500 [&>div]:to-orange-400"
+        />
         <p className="text-sm text-muted-foreground">
           Question {currentQuestionIndex + 1} of {questions.length}
         </p>
@@ -469,10 +490,10 @@ function Step2() {
           exit={{ opacity: 0, x: -40 }}
           transition={{ duration: 0.3, ease: 'easeInOut' }}
         >
-          <Card className="border-2 border-primary/20">
+          <Card className="rounded-2xl border">
             <CardHeader>
               <div className="flex items-start gap-3">
-                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold">
+                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-orange-400 text-white text-sm font-bold">
                   {currentQuestionIndex + 1}
                 </div>
                 <div className="space-y-1 flex-1">
@@ -508,7 +529,7 @@ function Step2() {
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className="min-h-[180px] resize-y text-sm leading-relaxed"
+                className="min-h-[180px] resize-y text-sm leading-relaxed focus:ring-rose-500/20 focus:border-rose-500"
                 disabled={isSubmitting}
               />
               <div className="flex items-center justify-between">
@@ -534,7 +555,7 @@ function Step2() {
                 <Button
                   onClick={handleSubmitAnswer}
                   disabled={isSubmitting || !answer.trim() || answer.trim().length < 10}
-                  className="gap-2 bg-emerald-600 hover:bg-emerald-500"
+                  className="gap-2 bg-gradient-to-r from-rose-500 to-orange-400 shadow-lg shadow-rose-500/20 hover:from-rose-400 hover:to-orange-300"
                 >
                   {isSubmitting ? (
                     <>
@@ -562,11 +583,11 @@ function Step2() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
           >
-            <Card className="border-2 border-emerald-200 dark:border-emerald-800">
+            <Card className={`border-2 ${currentFeedback.score >= 8 ? 'border-teal-200 dark:border-teal-800' : currentFeedback.score >= 5 ? 'border-amber-200 dark:border-amber-800' : 'border-rose-200 dark:border-rose-800'}`}>
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CheckCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle className={`h-5 w-5 ${currentFeedback.score >= 8 ? 'text-teal-600 dark:text-teal-400' : currentFeedback.score >= 5 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}`} />
                     <CardTitle className="text-base">Feedback</CardTitle>
                   </div>
                   <ScoreBadge score={currentFeedback.score} />
@@ -597,7 +618,8 @@ function Step2() {
                   <Button
                     onClick={handleNext}
                     disabled={interview.isLoading}
-                    className="gap-2"
+                    className={`gap-2 ${isLastQuestion ? 'bg-gradient-to-r from-rose-500 to-orange-400 shadow-lg shadow-rose-500/20 hover:from-rose-400 hover:to-orange-300' : 'border hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/20 dark:hover:text-rose-400 dark:hover:border-rose-800'}`}
+                    variant={isLastQuestion ? 'default' : 'outline'}
                   >
                     {interview.isLoading ? (
                       <>
@@ -606,7 +628,7 @@ function Step2() {
                       </>
                     ) : isLastQuestion ? (
                       <>
-                        View Results
+                        Complete Interview
                         <ArrowRight className="h-4 w-4" />
                       </>
                     ) : (
@@ -630,9 +652,9 @@ function Step2() {
             key={idx}
             className={`h-2.5 w-2.5 rounded-full transition-colors ${
               idx === currentQuestionIndex
-                ? 'bg-primary'
+                ? 'bg-rose-500'
                 : idx < answers.length
-                  ? 'bg-emerald-400'
+                  ? 'bg-orange-400'
                   : 'bg-muted-foreground/20'
             }`}
           />
@@ -688,7 +710,7 @@ export default function InterviewView() {
             Back to Dashboard
           </Button>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Brain className="h-4 w-4 text-primary" />
+            <Brain className="h-4 w-4 text-rose-500" />
             <span className="font-medium text-foreground hidden sm:inline">
               InterviewAI
             </span>
